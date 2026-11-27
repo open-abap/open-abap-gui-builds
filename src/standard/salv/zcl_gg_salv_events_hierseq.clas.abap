@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_events_hierseq DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events.
+CLASS zcl_gg_salv_events_hierseq DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events GLOBAL FRIENDS zcl_gg_salv_hierseq_table.
   PUBLIC SECTION.
 
     EVENTS link_click
