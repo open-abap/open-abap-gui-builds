@@ -1,4 +1,4 @@
-CLASS zcl_gg_dd_form_area DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area.
+CLASS zcl_gg_dd_form_area DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area GLOBAL FRIENDS zcl_gg_dd_area.
   PUBLIC SECTION.
 
     METHODS add_button

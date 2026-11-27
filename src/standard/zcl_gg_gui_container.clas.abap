@@ -1,4 +1,4 @@
-CLASS zcl_gg_gui_container DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control.
+CLASS zcl_gg_gui_container DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control GLOBAL FRIENDS zcl_gg_gui_control.
   PUBLIC SECTION.
     CLASS-DATA screen0 TYPE REF TO zcl_gg_gui_container.
     CLASS-DATA default_screen TYPE REF TO zcl_gg_gui_container.

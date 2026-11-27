@@ -1,4 +1,4 @@
-CLASS zcl_gg_dd_document DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area.
+CLASS zcl_gg_dd_document DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area GLOBAL FRIENDS zcl_gg_dd_area.
   PUBLIC SECTION.
 
     DATA html_control TYPE REF TO zcl_gg_gui_html_viewer.
