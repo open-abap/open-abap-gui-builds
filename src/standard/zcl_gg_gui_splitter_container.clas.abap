@@ -99,6 +99,7 @@ CLASS zcl_gg_gui_splitter_container DEFINITION PUBLIC INHERITING FROM zcl_gg_gui
         column           TYPE i
       RETURNING
         VALUE(container) TYPE REF TO zcl_gg_gui_container.
+    METHODS free REDEFINITION.
 
   PRIVATE SECTION.
     TYPES: BEGIN OF ty_cell,
