@@ -2,9 +2,7 @@ CLASS zcl_gg_dd_button_element DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_form_
   GLOBAL FRIENDS zcl_gg_dd_form_area.
   PUBLIC SECTION.
 
-    EVENTS clicked
-      EXPORTING
-        VALUE(sender) TYPE REF TO zcl_gg_dd_button_element.
+    EVENTS clicked.
 
   PRIVATE SECTION.
     DATA label TYPE string.
