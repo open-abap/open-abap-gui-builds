@@ -1,5 +1,5 @@
 CLASS zcl_gg_dd_select_element DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_form_element
-  FRIENDS zcl_gg_dd_form_area.
+  GLOBAL FRIENDS zcl_gg_dd_form_area.
   PUBLIC SECTION.
 
     DATA options TYPE sdydo_option_tab.

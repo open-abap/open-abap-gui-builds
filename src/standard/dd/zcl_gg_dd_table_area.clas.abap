@@ -1,4 +1,4 @@
-CLASS zcl_gg_dd_table_area DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area FRIENDS zcl_gg_dd_area.
+CLASS zcl_gg_dd_table_area DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_area GLOBAL FRIENDS zcl_gg_dd_area.
   PUBLIC SECTION.
 
     METHODS new_row

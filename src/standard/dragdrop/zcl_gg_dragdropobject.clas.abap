@@ -1,4 +1,4 @@
-CLASS zcl_gg_dragdropobject DEFINITION PUBLIC FRIENDS zcl_gg_gui_control.
+CLASS zcl_gg_dragdropobject DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_gui_control.
   PUBLIC SECTION.
     DATA object TYPE REF TO object.
     DATA effect TYPE i.

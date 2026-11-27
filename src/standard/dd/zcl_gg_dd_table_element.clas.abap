@@ -1,4 +1,4 @@
-CLASS zcl_gg_dd_table_element DEFINITION PUBLIC FRIENDS zcl_gg_dd_area.
+CLASS zcl_gg_dd_table_element DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_dd_area.
   PUBLIC SECTION.
 
     DATA table_of_columns TYPE sdydo_object_table.

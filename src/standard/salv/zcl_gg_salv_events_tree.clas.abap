@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_events_tree DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events FRIENDS zcl_gg_salv_tree.
+CLASS zcl_gg_salv_events_tree DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events GLOBAL FRIENDS zcl_gg_salv_tree.
   PUBLIC SECTION.
 
     INTERFACES zif_gg_salv_events_tree.

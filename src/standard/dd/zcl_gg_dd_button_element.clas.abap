@@ -1,5 +1,5 @@
 CLASS zcl_gg_dd_button_element DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_form_element
-  FRIENDS zcl_gg_dd_form_area.
+  GLOBAL FRIENDS zcl_gg_dd_form_area.
   PUBLIC SECTION.
 
     EVENTS clicked

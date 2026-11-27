@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_events DEFINITION PUBLIC CREATE PROTECTED FRIENDS zcl_gg_salv_table.
+CLASS zcl_gg_salv_events DEFINITION PUBLIC CREATE PROTECTED GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
 
     INTERFACES zif_gg_salv_events_functions.

@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_events_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events FRIENDS zcl_gg_salv_table.
+CLASS zcl_gg_salv_events_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_events GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
 
     INTERFACES zif_gg_salv_events_actions_tab.

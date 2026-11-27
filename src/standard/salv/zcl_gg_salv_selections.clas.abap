@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_selections DEFINITION PUBLIC FRIENDS zcl_gg_salv_table.
+CLASS zcl_gg_salv_selections DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
 
     INTERFACES zif_gg_salv_c_selection_mode.

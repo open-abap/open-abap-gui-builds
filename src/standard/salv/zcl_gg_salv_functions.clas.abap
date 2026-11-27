@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_functions DEFINITION PUBLIC FRIENDS zcl_gg_salv_table.
+CLASS zcl_gg_salv_functions DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
     METHODS add_function
         IMPORTING

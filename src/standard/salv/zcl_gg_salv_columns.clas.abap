@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_columns DEFINITION PUBLIC FRIENDS zcl_gg_salv_table zcl_gg_salv_tree zcl_gg_salv_hierseq_level.
+CLASS zcl_gg_salv_columns DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl_gg_salv_tree zcl_gg_salv_hierseq_level.
   PUBLIC SECTION.
 
     METHODS set_column_position

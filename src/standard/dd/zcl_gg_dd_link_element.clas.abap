@@ -1,5 +1,5 @@
 CLASS zcl_gg_dd_link_element DEFINITION PUBLIC INHERITING FROM zcl_gg_dd_element
-  FRIENDS zcl_gg_dd_area.
+  GLOBAL FRIENDS zcl_gg_dd_area.
   PUBLIC SECTION.
     METHODS constructor.
     METHODS frontend_event RETURNING VALUE(result) TYPE string.

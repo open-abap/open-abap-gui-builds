@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_node DEFINITION PUBLIC FRIENDS zcl_gg_salv_nodes zcl_gg_salv_tree.
+CLASS zcl_gg_salv_node DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_nodes zcl_gg_salv_tree.
   PUBLIC SECTION.
 
     METHODS constructor
