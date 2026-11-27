@@ -1,0 +1,96 @@
+CLASS zcl_gg_salv_columns DEFINITION PUBLIC FRIENDS zcl_gg_salv_table zcl_gg_salv_tree zcl_gg_salv_hierseq_level.
+  PUBLIC SECTION.
+
+    METHODS set_column_position
+      IMPORTING
+        columnname TYPE zgg_lvc_fname
+        position   TYPE i OPTIONAL.
+
+    METHODS get_column
+      IMPORTING
+        columnname   TYPE zgg_lvc_fname
+      RETURNING
+        VALUE(value) TYPE REF TO zcl_gg_salv_column
+      RAISING
+        zcx_gg_salv_not_found.
+
+    METHODS set_optimize
+      IMPORTING
+        value TYPE abap_bool DEFAULT abap_true.
+
+    METHODS get
+      RETURNING
+        VALUE(value) TYPE zgg_salv_t_column_ref.
+
+  PROTECTED SECTION.
+    METHODS add_column
+      IMPORTING
+        columnname TYPE zgg_lvc_fname.
+
+    METHODS create_column
+      IMPORTING
+        columnname   TYPE zgg_lvc_fname
+      RETURNING
+        VALUE(value) TYPE REF TO zcl_gg_salv_column.
+
+    TYPES: BEGIN OF ty_column_state,
+             columnname TYPE zgg_lvc_fname,
+             column     TYPE REF TO zcl_gg_salv_column,
+           END OF ty_column_state.
+    TYPES ty_column_states TYPE STANDARD TABLE OF ty_column_state WITH DEFAULT KEY.
+    DATA mt_columns TYPE ty_column_states.
+    DATA mv_optimize TYPE abap_bool.
+
+ENDCLASS.
+
+CLASS zcl_gg_salv_columns IMPLEMENTATION.
+  METHOD get.
+    LOOP AT mt_columns INTO DATA(ls_column).
+      APPEND VALUE #( columnname = ls_column-columnname
+                      r_column   = ls_column-column ) TO value.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD set_optimize.
+    mv_optimize = value.
+  ENDMETHOD.
+
+  METHOD get_column.
+    READ TABLE mt_columns INTO DATA(ls_column)
+      WITH KEY columnname = columnname.
+    IF sy-subrc = 0.
+      value = ls_column-column.
+    ELSE.
+      RAISE EXCEPTION TYPE zcx_gg_salv_not_found.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD set_column_position.
+    DATA lv_position TYPE i.
+    DATA ls_column TYPE ty_column_state.
+    READ TABLE mt_columns INTO ls_column WITH KEY columnname = columnname.
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+    DELETE mt_columns INDEX sy-tabix.
+    lv_position = position.
+    IF lv_position <= 0 OR lv_position > lines( mt_columns ) + 1.
+      APPEND ls_column TO mt_columns.
+    ELSE.
+      INSERT ls_column INTO mt_columns INDEX lv_position.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD add_column.
+    IF line_exists( mt_columns[ columnname = columnname ] ).
+      RETURN.
+    ENDIF.
+    APPEND VALUE #( columnname = columnname
+                    column     = create_column( columnname ) ) TO mt_columns.
+  ENDMETHOD.
+
+  METHOD create_column.
+    value = NEW zcl_gg_salv_column( columnname = columnname ).
+  ENDMETHOD.
+
+ENDCLASS.

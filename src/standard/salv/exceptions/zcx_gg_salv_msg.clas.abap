@@ -1,0 +1,6 @@
+CLASS zcx_gg_salv_msg DEFINITION PUBLIC INHERITING FROM zcx_gg_salv_error.
+ENDCLASS.
+
+CLASS zcx_gg_salv_msg IMPLEMENTATION.
+
+ENDCLASS.

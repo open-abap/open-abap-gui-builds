@@ -1,0 +1,718 @@
+CLASS zcl_gg_gui_frontend_services DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    CONSTANTS filetype_all   TYPE string VALUE 'abc'.
+    CONSTANTS filetype_xml   TYPE string VALUE 'xml'.
+    CONSTANTS filetype_text  TYPE string VALUE 'txt'.
+    CONSTANTS filetype_excel TYPE string VALUE 'xls'.
+
+    CONSTANTS action_cancel TYPE i VALUE 9.
+    CONSTANTS action_ok     TYPE i VALUE 0.
+
+    CONSTANTS platform_windows95 TYPE i VALUE 1.
+    CONSTANTS platform_windows98 TYPE i VALUE 2.
+    CONSTANTS platform_nt351 TYPE i VALUE 3.
+    CONSTANTS platform_nt40 TYPE i VALUE 4.
+    CONSTANTS platform_nt50 TYPE i VALUE 5.
+    CONSTANTS platform_windowsxp TYPE i VALUE 14.
+
+    CONSTANTS hkey_current_user TYPE i VALUE 1.
+
+    CLASS-METHODS get_temp_directory
+      CHANGING
+        temp_dir TYPE string.
+
+    CLASS-METHODS get_computer_name
+      CHANGING
+        computer_name TYPE string
+      EXCEPTIONS
+        cntl_error
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS get_drive_type
+      IMPORTING
+        drive      TYPE string
+      CHANGING
+        drive_type TYPE string
+      EXCEPTIONS
+        cntl_error
+        bad_parameter
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS file_copy
+      IMPORTING
+        source      TYPE string
+        destination TYPE string
+        overwrite   TYPE abap_bool DEFAULT abap_false
+      EXCEPTIONS
+        cntl_error
+        error_no_gui
+        wrong_parameter
+        disk_full
+        access_denied
+        file_not_found
+        destination_exists
+        unknown_error
+        path_not_found
+        disk_write_protect
+        drive_not_ready
+        not_supported_by_gui.
+
+    CLASS-METHODS
+      gui_download
+        IMPORTING
+          bin_filesize              TYPE i OPTIONAL
+          filename                  TYPE string
+          filetype                  TYPE clike DEFAULT 'ASC'
+          write_lf                  TYPE abap_bool DEFAULT abap_true
+          write_field_separator     TYPE char1 OPTIONAL
+          show_transfer_status      TYPE char1 OPTIONAL
+          codepage                  TYPE abap_encoding OPTIONAL
+          confirm_overwrite         TYPE abap_bool OPTIONAL
+          trunc_trailing_blanks     TYPE abap_bool OPTIONAL
+          trunc_trailing_blanks_eol TYPE abap_bool OPTIONAL
+          append                    TYPE abap_bool OPTIONAL
+          no_auth_check             TYPE abap_bool OPTIONAL
+        EXPORTING
+          filelength                TYPE i
+        CHANGING
+          data_tab                  TYPE STANDARD TABLE
+        EXCEPTIONS
+          file_write_error
+          no_batch
+          gui_refuse_filetransfer
+          invalid_type
+          no_authority
+          unknown_error
+          header_not_allowed
+          separator_not_allowed
+          filesize_not_allowed
+          header_too_long
+          dp_error_create
+          dp_error_send
+          dp_error_write
+          unknown_dp_error
+          access_denied
+          dp_out_of_memory
+          disk_full
+          dp_timeout
+          file_not_found
+          dataprovider_exception
+          control_flush_error
+          not_supported_by_gui
+          error_no_gui.
+
+    CLASS-METHODS file_exist
+      IMPORTING
+        file          TYPE string
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    CLASS-METHODS file_get_size
+      IMPORTING
+        file_name TYPE string
+      EXPORTING
+        file_size TYPE i
+      EXCEPTIONS
+        file_get_size_failed
+        cntl_error
+        error_no_gui
+        not_supported_by_gui
+        invalid_default_file_name.
+
+    CLASS-METHODS
+      directory_list_files
+        IMPORTING
+          directory        TYPE string
+          files_only       TYPE abap_bool OPTIONAL
+          directories_only TYPE abap_bool OPTIONAL
+          filter           TYPE any OPTIONAL
+        CHANGING
+          file_table       TYPE any
+          count            TYPE i.
+
+    CLASS-METHODS
+      gui_upload
+        IMPORTING
+          filename            TYPE string
+          filetype            TYPE char10 DEFAULT 'ASC'
+          codepage            TYPE abap_encoding DEFAULT space
+          has_field_separator TYPE abap_bool OPTIONAL
+          read_by_line        TYPE abap_bool DEFAULT abap_true
+        EXPORTING
+          filelength          TYPE i
+          header              TYPE xstring
+        CHANGING
+          data_tab            TYPE STANDARD TABLE
+        EXCEPTIONS
+          file_open_error
+          file_read_error
+          no_batch
+          gui_refuse_filetransfer
+          invalid_type
+          no_authority
+          unknown_error
+          bad_data_format
+          header_not_allowed
+          separator_not_allowed
+          header_too_long
+          unknown_dp_error
+          access_denied
+          dp_out_of_memory
+          disk_full
+          dp_timeout
+          not_supported_by_gui
+          error_no_gui.
+
+    CLASS-METHODS
+      file_open_dialog
+        IMPORTING
+          window_title      TYPE string OPTIONAL
+          default_filename  TYPE string OPTIONAL
+          default_extension TYPE string OPTIONAL
+          multiselection    TYPE abap_bool OPTIONAL
+          file_filter       TYPE string OPTIONAL
+          initial_directory TYPE string OPTIONAL
+        CHANGING
+          file_table        TYPE zgg_filetable
+          rc                TYPE i
+          user_action       TYPE i OPTIONAL
+        EXCEPTIONS
+          file_open_dialog_failed
+          cntl_error
+          error_no_gui
+          not_supported_by_gui.
+
+    CLASS-METHODS
+      get_platform
+        RETURNING
+          VALUE(platform) TYPE i.
+
+    CLASS-METHODS
+      file_save_dialog
+        IMPORTING
+          window_title        TYPE string OPTIONAL
+          default_extension   TYPE string OPTIONAL
+          default_file_name   TYPE string OPTIONAL
+          file_filter         TYPE string OPTIONAL
+          initial_directory   TYPE string OPTIONAL
+          prompt_on_overwrite TYPE abap_bool OPTIONAL
+        CHANGING
+          filename            TYPE string
+          path                TYPE string
+          fullpath            TYPE string
+          user_action         TYPE i OPTIONAL
+        EXCEPTIONS
+          cntl_error
+          error_no_gui
+          not_supported_by_gui
+          invalid_default_file_name.
+
+    CLASS-METHODS
+      directory_browse
+        IMPORTING
+          window_title    TYPE string OPTIONAL
+          initial_folder  TYPE string OPTIONAL
+        CHANGING
+          selected_folder TYPE string.
+
+    CLASS-METHODS
+      execute
+        IMPORTING
+          document          TYPE string OPTIONAL
+          application       TYPE string OPTIONAL
+          parameter         TYPE string OPTIONAL
+          default_directory TYPE string OPTIONAL
+          maximized         TYPE string OPTIONAL
+          minimized         TYPE string OPTIONAL
+          synchronous       TYPE string OPTIONAL
+          operation         TYPE string DEFAULT 'OPEN'
+        EXCEPTIONS
+          cntl_error
+          error_no_gui
+          bad_parameter
+          file_not_found
+          path_not_found
+          file_extension_unknown
+          error_execute_failed
+          synchronous_failed
+          not_supported_by_gui.
+
+    CLASS-METHODS
+      get_file_separator
+        CHANGING
+          file_separator TYPE clike.
+
+    CLASS-METHODS
+      directory_exist
+        IMPORTING
+          directory     TYPE string
+        RETURNING
+          VALUE(result) TYPE abap_bool.
+
+    CLASS-METHODS
+      directory_create
+        IMPORTING
+          directory TYPE string
+        CHANGING
+          rc        TYPE i.
+
+    CLASS-METHODS
+      clipboard_export
+        IMPORTING
+          no_auth_check TYPE abap_bool OPTIONAL
+        EXPORTING
+          data          TYPE STANDARD TABLE
+        CHANGING
+          rc            TYPE i.
+
+    CLASS-METHODS
+      get_system_directory
+        CHANGING
+          system_directory TYPE string.
+
+    CLASS-METHODS
+      get_gui_version
+        CHANGING
+          version_table TYPE zgg_filetable
+          rc            TYPE i.
+
+    CLASS-METHODS get_desktop_directory
+      CHANGING
+        desktop_directory TYPE string
+      EXCEPTIONS
+        cntl_error
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS clipboard_import
+      EXPORTING
+        data   TYPE STANDARD TABLE
+        length TYPE i.
+
+    CLASS-METHODS get_sapgui_directory
+      CHANGING
+        sapgui_directory TYPE string
+      EXCEPTIONS
+        cntl_error
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS directory_set_current
+      IMPORTING
+        current_directory TYPE string
+      CHANGING
+        rc                TYPE i
+      EXCEPTIONS
+        cntl_error
+        directory_set_current_failed
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS file_delete
+      IMPORTING
+        filename TYPE string
+      CHANGING
+        rc       TYPE i.
+
+    CLASS-METHODS get_sapgui_workdir
+      CHANGING
+        sapworkdir TYPE string.
+
+    CLASS-METHODS registry_get_value
+      IMPORTING
+        root      TYPE i
+        key       TYPE string
+        value     TYPE string OPTIONAL
+        no_flush  TYPE c OPTIONAL
+      EXPORTING
+        reg_value TYPE string.
+
+    CLASS-METHODS directory_delete
+      IMPORTING
+        directory TYPE string
+      CHANGING
+        rc        TYPE i
+      EXCEPTIONS
+        directory_delete_failed
+        cntl_error
+        error_no_gui
+        path_not_found
+        directory_access_denied
+        unknown_error
+        not_supported_by_gui
+        wrong_parameter.
+
+    CLASS-METHODS directory_get_current
+      CHANGING
+        current_directory TYPE string
+      EXCEPTIONS
+        directory_get_current_failed
+        cntl_error
+        error_no_gui
+        not_supported_by_gui.
+
+    CLASS-METHODS get_upload_download_path
+      CHANGING
+        upload_path   TYPE string
+        download_path TYPE string
+      EXCEPTIONS
+        cntl_error
+        error_no_gui
+        not_supported_by_gui
+        gui_upload_download_path
+        upload_download_path_failed.
+
+  PRIVATE SECTION.
+* A browser saves a download under the last segment of the path only.
+    CLASS-METHODS file_name_only
+      IMPORTING
+        iv_path        TYPE string
+      RETURNING
+        VALUE(rv_name) TYPE string.
+
+    CLASS-METHODS line_text
+      IMPORTING
+        is_line        TYPE any
+        iv_separator   TYPE abap_bool
+      RETURNING
+        VALUE(rv_text) TYPE string.
+
+ENDCLASS.
+
+CLASS zcl_gg_gui_frontend_services IMPLEMENTATION.
+  METHOD get_drive_type.
+    CLEAR drive_type.
+  ENDMETHOD.
+
+  METHOD get_computer_name.
+    CLEAR computer_name.
+  ENDMETHOD.
+
+  METHOD get_desktop_directory.
+    CLEAR desktop_directory.
+  ENDMETHOD.
+
+  METHOD get_upload_download_path.
+    CLEAR upload_path.
+    CLEAR download_path.
+  ENDMETHOD.
+
+  METHOD directory_get_current.
+    CLEAR current_directory.
+  ENDMETHOD.
+
+  METHOD file_copy.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD directory_delete.
+    rc = action_cancel.
+  ENDMETHOD.
+
+  METHOD file_get_size.
+    CLEAR file_size.
+  ENDMETHOD.
+
+  METHOD registry_get_value.
+    CLEAR reg_value.
+  ENDMETHOD.
+
+  METHOD get_temp_directory.
+* This is an application namespace, not a claimed operating-system path.
+    temp_dir = '/browser/session-owned'.
+  ENDMETHOD.
+
+  METHOD directory_exist.
+    CLEAR result.
+  ENDMETHOD.
+
+  METHOD get_sapgui_workdir.
+    CLEAR sapworkdir.
+  ENDMETHOD.
+
+  METHOD file_exist.
+    CLEAR result.
+  ENDMETHOD.
+
+  METHOD file_delete.
+    rc = action_cancel.
+  ENDMETHOD.
+
+  METHOD get_sapgui_directory.
+    CLEAR sapgui_directory.
+  ENDMETHOD.
+
+  METHOD directory_set_current.
+    rc = action_cancel.
+  ENDMETHOD.
+
+  METHOD clipboard_import.
+    DATA lt_lines TYPE string_table.
+    CLEAR data.
+    CLEAR length.
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS NOT BOUND.
+      RETURN.
+    ENDIF.
+    DATA(lv_text) = lo_host->clipboard_input( ).
+    IF lv_text IS INITIAL.
+      RETURN.
+    ENDIF.
+    SPLIT replace( val = lv_text
+                   sub = cl_abap_char_utilities=>cr_lf
+      with             = cl_abap_char_utilities=>newline
+                   occ = 0 ) AT cl_abap_char_utilities=>newline INTO TABLE lt_lines.
+    LOOP AT lt_lines INTO DATA(lv_line).
+      APPEND lv_line TO data.
+    ENDLOOP.
+    length = lines( data ).
+  ENDMETHOD.
+
+  METHOD directory_list_files.
+    CLEAR file_table.
+    CLEAR count.
+  ENDMETHOD.
+
+  METHOD directory_create.
+    rc = action_cancel.
+  ENDMETHOD.
+
+  METHOD gui_download.
+    FIELD-SYMBOLS <lv_line> TYPE any.
+    DATA lv_text TYPE string.
+    DATA lv_content TYPE xstring.
+
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS NOT BOUND.
+      RAISE not_supported_by_gui.
+    ENDIF.
+    IF to_upper( filetype ) = 'BIN'.
+      LOOP AT data_tab ASSIGNING <lv_line>.
+        CONCATENATE lv_content <lv_line> INTO lv_content IN BYTE MODE.
+      ENDLOOP.
+      IF bin_filesize > 0 AND bin_filesize < xstrlen( lv_content ).
+        lv_content = lv_content(bin_filesize).
+      ENDIF.
+    ELSE.
+      LOOP AT data_tab ASSIGNING <lv_line>.
+        lv_text = lv_text && line_text( is_line      = <lv_line>
+                                        iv_separator = xsdbool( write_field_separator IS NOT INITIAL ) ).
+        IF write_lf = abap_true.
+          lv_text = lv_text && cl_abap_char_utilities=>cr_lf.
+        ENDIF.
+      ENDLOOP.
+      lv_content = cl_abap_codepage=>convert_to( lv_text ).
+    ENDIF.
+    lo_host->add_download( iv_filename = file_name_only( filename )
+                           iv_content  = lv_content ).
+    filelength = xstrlen( lv_content ).
+  ENDMETHOD.
+
+  METHOD file_name_only.
+    DATA lt_parts TYPE string_table.
+
+    SPLIT replace( val  = iv_path
+                   sub  = `\`
+                   with = `/`
+                   occ  = 0 ) AT '/' INTO TABLE lt_parts.
+    rv_name = VALUE #( lt_parts[ lines( lt_parts ) ] OPTIONAL ).
+  ENDMETHOD.
+
+  METHOD line_text.
+    FIELD-SYMBOLS <lv_component> TYPE any.
+
+    IF cl_abap_typedescr=>describe_by_data( is_line )->kind <> cl_abap_typedescr=>kind_struct.
+      rv_text = is_line.
+      RETURN.
+    ENDIF.
+    DO.
+      ASSIGN COMPONENT sy-index OF STRUCTURE is_line TO <lv_component>.
+      IF sy-subrc <> 0.
+        EXIT.
+      ENDIF.
+      IF sy-index > 1 AND iv_separator = abap_true.
+        rv_text = rv_text && cl_abap_char_utilities=>horizontal_tab.
+      ENDIF.
+      rv_text = rv_text && condense( CONV string( <lv_component> ) ).
+    ENDDO.
+  ENDMETHOD.
+
+  METHOD get_file_separator.
+    file_separator = '/'.
+  ENDMETHOD.
+
+  METHOD execute.
+* A browser opens a web document in a new tab, after the screen is sent. It
+* cannot start an application, pass it parameters, reach the local file system,
+* run another operation than OPEN or wait until the document is closed.
+    DATA lv_scheme TYPE string.
+    DATA lv_rest TYPE string.
+
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS NOT BOUND.
+      RAISE error_no_gui.
+    ENDIF.
+    DATA(lv_document) = shift_left( shift_right( document ) ).
+    IF lv_document IS INITIAL AND application IS INITIAL.
+      RAISE bad_parameter.
+    ENDIF.
+    IF application IS NOT INITIAL
+        OR parameter IS NOT INITIAL
+        OR synchronous = abap_true
+        OR ( operation IS NOT INITIAL AND to_upper( operation ) <> 'OPEN' ).
+      RAISE not_supported_by_gui.
+    ENDIF.
+* A path, a drive letter or file: is a local file; any other scheme than http
+* and https, javascript: and data: among them, is nothing a tab should open.
+    SPLIT lv_document AT ':' INTO lv_scheme lv_rest.
+    lv_scheme = to_lower( lv_scheme ).
+    IF lv_scheme <> 'https' AND lv_scheme <> 'http'.
+      RAISE not_supported_by_gui.
+    ENDIF.
+* An address with a host, and no blanks, control characters, backslashes or
+* credentials, which browsers would repair or show in a misleading way. The
+* runtime's matches( ) takes no POSIX classes, \s and \xhh are what it knows.
+    IF NOT matches( val   = lv_document
+                    regex = `[A-Za-z]+://[A-Za-z0-9\[][^/?#@\\\s\x00-\x1F\x7F]*([/?#][^\\\s\x00-\x1F\x7F]*)?` ).
+      RAISE bad_parameter.
+    ENDIF.
+    lo_host->add_url( lv_document ).
+  ENDMETHOD.
+
+  METHOD directory_browse.
+    CLEAR selected_folder.
+  ENDMETHOD.
+
+  METHOD gui_upload.
+    FIELD-SYMBOLS <lv_line> TYPE any.
+    FIELD-SYMBOLS <lv_component> TYPE any.
+    DATA lt_lines TYPE string_table.
+    DATA lt_fields TYPE string_table.
+    DATA lv_length TYPE i.
+    DATA lv_offset TYPE i.
+
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS NOT BOUND.
+      RAISE not_supported_by_gui.
+    ENDIF.
+    DATA(lv_content) = lo_host->uploaded_file( filename ).
+    IF lv_content IS INITIAL.
+      RAISE file_open_error.
+    ENDIF.
+    filelength = xstrlen( lv_content ).
+    CLEAR header.
+    IF to_upper( filetype ) = 'BIN'.
+      WHILE lv_offset < filelength.
+        APPEND INITIAL LINE TO data_tab ASSIGNING <lv_line>.
+        DESCRIBE FIELD <lv_line> LENGTH lv_length IN BYTE MODE.
+        lv_length = nmin( val1 = lv_length
+                          val2 = filelength - lv_offset ).
+        <lv_line> = lv_content+lv_offset(lv_length).
+        lv_offset = lv_offset + lv_length.
+      ENDWHILE.
+      RETURN.
+    ENDIF.
+    SPLIT replace( val  = cl_abap_codepage=>convert_from( lv_content )
+                   sub  = cl_abap_char_utilities=>cr_lf
+                   with = cl_abap_char_utilities=>newline
+                   occ  = 0 ) AT cl_abap_char_utilities=>newline INTO TABLE lt_lines.
+* A last line break ends the last line, it does not start an empty one.
+    IF lt_lines IS NOT INITIAL AND lt_lines[ lines( lt_lines ) ] IS INITIAL.
+      DELETE lt_lines INDEX lines( lt_lines ).
+    ENDIF.
+    LOOP AT lt_lines INTO DATA(lv_text).
+      APPEND INITIAL LINE TO data_tab ASSIGNING <lv_line>.
+      IF has_field_separator = abap_true
+          AND cl_abap_typedescr=>describe_by_data( <lv_line> )->kind = cl_abap_typedescr=>kind_struct.
+        SPLIT lv_text AT cl_abap_char_utilities=>horizontal_tab INTO TABLE lt_fields.
+        LOOP AT lt_fields INTO DATA(lv_field).
+          ASSIGN COMPONENT sy-tabix OF STRUCTURE <lv_line> TO <lv_component>.
+          IF sy-subrc = 0.
+            <lv_component> = lv_field.
+          ENDIF.
+        ENDLOOP.
+      ELSE.
+        <lv_line> = lv_text.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD file_open_dialog.
+    DATA lv_filename TYPE string.
+
+    CLEAR: file_table, rc.
+    user_action = action_cancel.
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS BOUND.
+      lv_filename = lo_host->file_dialog( iv_kind         = 'FILE_OPEN'
+                                          iv_title        = window_title
+                                          iv_default_name = default_filename ).
+    ENDIF.
+    IF lv_filename IS NOT INITIAL.
+      APPEND VALUE #( filename = lv_filename ) TO file_table.
+      rc = 1.
+      user_action = action_ok.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD file_save_dialog.
+    CLEAR: filename, path, fullpath.
+    user_action = action_cancel.
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS BOUND.
+      filename = lo_host->file_dialog( iv_kind         = 'FILE_SAVE'
+                                       iv_title        = window_title
+                                       iv_default_name = default_file_name ).
+    ENDIF.
+    IF filename IS INITIAL.
+      RETURN.
+    ENDIF.
+    IF default_extension IS NOT INITIAL AND filename NS '.'.
+      filename = |{ filename }.{ default_extension }|.
+    ENDIF.
+    fullpath = filename.
+    user_action = action_ok.
+  ENDMETHOD.
+
+  METHOD get_platform.
+    CLEAR platform.
+  ENDMETHOD.
+
+  METHOD clipboard_export.
+    FIELD-SYMBOLS <line> TYPE any.
+    FIELD-SYMBOLS <clipboard> TYPE STANDARD TABLE.
+    DATA lr_clipboard TYPE REF TO data.
+    DATA lv_text TYPE string.
+    rc = -1.
+    DATA(lo_host) = zcl_gg_host_compatibility=>current( ).
+    IF lo_host IS NOT BOUND.
+      RETURN.
+    ENDIF.
+* The signature declares this input table as EXPORTING by reference. Keep its content;
+* treating it as an ordinary output parameter would erase what must be copied.
+    GET REFERENCE OF data INTO lr_clipboard.
+    ASSIGN lr_clipboard->* TO <clipboard>.
+    LOOP AT <clipboard> ASSIGNING <line>.
+      IF sy-tabix > 1.
+        lv_text = lv_text && cl_abap_char_utilities=>cr_lf.
+      ENDIF.
+      lv_text = lv_text && line_text( is_line      = <line>
+                                      iv_separator = abap_false ).
+    ENDLOOP.
+    lo_host->add_download( iv_filename = 'Copy to clipboard'
+                           iv_content  = cl_abap_codepage=>convert_to( lv_text )
+      iv_clipboard                     = abap_true ).
+    rc = 0.
+  ENDMETHOD.
+
+  METHOD get_system_directory.
+    CLEAR system_directory.
+  ENDMETHOD.
+
+  METHOD get_gui_version.
+    CLEAR version_table.
+    rc = action_cancel.
+  ENDMETHOD.
+ENDCLASS.

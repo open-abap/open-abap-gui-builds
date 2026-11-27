@@ -1,0 +1,36 @@
+CLASS zcl_gg_gui_custom_container DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_container.
+  PUBLIC SECTION.
+    METHODS constructor
+      IMPORTING
+        container_name          TYPE c
+        parent                  TYPE REF TO zcl_gg_gui_container OPTIONAL
+        repid                   TYPE sy-repid OPTIONAL
+        no_autodef_progid_dynnr TYPE abap_bool OPTIONAL
+        lifetime                TYPE i OPTIONAL
+        dynnr                   TYPE sy-dynnr OPTIONAL.
+
+  PRIVATE SECTION.
+    DATA mv_container_name TYPE string.
+    DATA mv_repid TYPE sy-repid.
+    DATA mv_dynnr TYPE sy-dynnr.
+    DATA mv_lifetime TYPE i.
+ENDCLASS.
+
+CLASS zcl_gg_gui_custom_container IMPLEMENTATION.
+
+  METHOD constructor.
+    super->constructor( ).
+    mv_container_name = container_name.
+    mv_repid = repid.
+    mv_dynnr = dynnr.
+    mv_lifetime = lifetime.
+    zcl_gg_gui_runtime=>initialize(
+      control = me
+      parent  = parent
+      kind    = 'CUSTOM_CONTAINER' ).
+    zcl_gg_gui_control=>set_payload(
+      control = me
+      payload = |name={ mv_container_name }; repid={ mv_repid }; dynnr={ mv_dynnr }; lifetime={ mv_lifetime }; parent={ COND string( WHEN parent IS BOUND THEN parent->control_id ELSE `` ) }| ).
+  ENDMETHOD.
+
+ENDCLASS.
