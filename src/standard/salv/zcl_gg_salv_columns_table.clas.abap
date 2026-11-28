@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_columns_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns_list.
+CLASS zcl_gg_salv_columns_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns_list GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
     METHODS set_cell_type_column
       IMPORTING value TYPE string.

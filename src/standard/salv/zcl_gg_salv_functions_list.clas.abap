@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_functions_list DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_functions.
+CLASS zcl_gg_salv_functions_list DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_functions GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
 
     METHODS set_default

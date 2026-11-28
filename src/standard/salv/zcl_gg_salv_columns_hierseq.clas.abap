@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_columns_hierseq DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns_list.
+CLASS zcl_gg_salv_columns_hierseq DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns_list GLOBAL FRIENDS zcl_gg_salv_hierseq_level.
   PUBLIC SECTION.
 
     METHODS set_expand_column

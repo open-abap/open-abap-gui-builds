@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_columns_tree DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns.
+CLASS zcl_gg_salv_columns_tree DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_columns GLOBAL FRIENDS zcl_gg_salv_tree.
   PUBLIC SECTION.
 
     METHODS set_exception_column
