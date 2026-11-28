@@ -13,7 +13,7 @@ CLASS zcl_gg_salv_nodes DEFINITION PUBLIC.
         expanded_icon  TYPE any OPTIONAL
         enabled        TYPE abap_bool OPTIONAL
         visible        TYPE abap_bool OPTIONAL
-        row_style      TYPE any OPTIONAL
+        row_style      TYPE zgg_salv_de_constant OPTIONAL
       RETURNING
         VALUE(node)    TYPE REF TO zcl_gg_salv_node
       RAISING

@@ -53,7 +53,7 @@ CLASS zcl_gg_salv_node DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_nodes zcl_gg
 
     METHODS set_row_style
       IMPORTING
-        value TYPE i.
+        value TYPE zgg_salv_de_constant.
 
     METHODS set_collapsed_icon
       IMPORTING

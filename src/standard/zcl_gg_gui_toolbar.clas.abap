@@ -16,7 +16,7 @@ CLASS zcl_gg_gui_toolbar DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control.
 
     METHODS add_button
       IMPORTING
-        fcode       TYPE clike
+        fcode       TYPE zgg_ui_func
         icon        TYPE c
         is_disabled TYPE abap_bool OPTIONAL
         butn_type   TYPE i
