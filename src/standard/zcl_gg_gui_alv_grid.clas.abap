@@ -53,7 +53,7 @@ CLASS zcl_gg_gui_alv_grid DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_alv_grid_
         i_bypassing_buffer   TYPE abap_bool OPTIONAL
         i_consistency_check  TYPE abap_bool OPTIONAL
         i_structure_name     TYPE any OPTIONAL
-        is_variant           TYPE disvariant OPTIONAL
+        VALUE(is_variant)    TYPE disvariant OPTIONAL
         i_save               TYPE c OPTIONAL
         i_default            TYPE abap_bool DEFAULT abap_true
         is_layout            TYPE any OPTIONAL
@@ -509,12 +509,12 @@ CLASS zcl_gg_gui_alv_grid DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_alv_grid_
     METHODS is_application_event REDEFINITION.
     DATA mt_outtab TYPE REF TO data.
     DATA mt_toolbar TYPE zgg_ttb_button.
-
-  PRIVATE SECTION.
     DATA mt_f4 TYPE zgg_lvc_t_f4.
     DATA m_cl_variant TYPE REF TO zcl_gg_alv_variant.
     DATA mt_hyperlinks TYPE zgg_lvc_t_hype.
     DATA m_init_toolbar TYPE c LENGTH 1.
+
+  PRIVATE SECTION.
     TYPES: BEGIN OF ty_html_cell,
              fieldname       TYPE zgg_lvc_fname,
              text            TYPE string,

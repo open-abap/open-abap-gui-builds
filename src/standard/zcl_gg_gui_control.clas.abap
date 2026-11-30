@@ -1,5 +1,7 @@
 CLASS zcl_gg_gui_control DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_object GLOBAL FRIENDS zcl_gg_gui_cfw zcl_gg_gui_runtime.
   PUBLIC SECTION.
+    INTERFACES zif_gg_cached_prop.
+
     DATA parent TYPE REF TO zcl_gg_gui_container.
 
     CONSTANTS align_at_bottom TYPE i VALUE 8.
@@ -2115,6 +2117,12 @@ CLASS zcl_gg_gui_control IMPLEMENTATION.
     result = xsdbool( lv_text CP 'http://*'
       OR lv_text CP 'https://*'
       OR lv_text CP '/*' ).
+  ENDMETHOD.
+
+  METHOD zif_gg_cached_prop~set_prop.
+* Cached frontend properties (e.g. "GridModified") only steer SAP GUI round trips,
+* the frontend state here is always synchronized, so there is nothing to cache.
+    RETURN.
   ENDMETHOD.
 
 ENDCLASS.
