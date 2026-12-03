@@ -16,13 +16,21 @@ CLASS zcl_gg_salv_functions DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
         zcx_gg_salv_not_found
         zcx_gg_salv_wrong_call.
 
+    METHODS enable_function
+      IMPORTING
+        name    TYPE zgg_salv_de_function
+        boolean TYPE abap_bool
+      RAISING
+        zcx_gg_salv_wrong_call
+        zcx_gg_salv_not_found.
+
     METHODS set_all
       IMPORTING
         flag TYPE abap_bool DEFAULT abap_true.
 
     METHODS get_functions
       RETURNING
-        VALUE(function_list) TYPE zgg_salv_t_ui_func.
+        VALUE(value) TYPE zgg_salv_t_ui_func.
 
     METHODS remove_function
       IMPORTING
@@ -39,6 +47,8 @@ CLASS zcl_gg_salv_functions DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
     TYPES ty_function_states TYPE STANDARD TABLE OF ty_function_state WITH DEFAULT KEY.
     DATA mt_functions TYPE ty_function_states.
     DATA mv_all TYPE abap_bool.
+* Functions the program disabled; the toolbar does not grey them out yet.
+    DATA mt_disabled TYPE STANDARD TABLE OF zgg_salv_de_function WITH DEFAULT KEY.
 
     METHODS set_named_visibility
       IMPORTING
@@ -57,6 +67,16 @@ CLASS zcl_gg_salv_functions IMPLEMENTATION.
     MODIFY mt_functions FROM ls_function INDEX sy-tabix.
   ENDMETHOD.
 
+  METHOD enable_function.
+    IF NOT line_exists( mt_functions[ name = name ] ).
+      RAISE EXCEPTION TYPE zcx_gg_salv_not_found.
+    ENDIF.
+    DELETE mt_disabled WHERE table_line = name.
+    IF boolean = abap_false.
+      APPEND name TO mt_disabled.
+    ENDIF.
+  ENDMETHOD.
+
   METHOD remove_function.
     READ TABLE mt_functions TRANSPORTING NO FIELDS WITH KEY name = name.
     IF sy-subrc <> 0.
@@ -66,8 +86,10 @@ CLASS zcl_gg_salv_functions IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_functions.
+    DATA ls_value LIKE LINE OF value.
     LOOP AT mt_functions INTO DATA(ls_function).
-      APPEND VALUE #( r_function = ls_function-function ) TO function_list.
+      ls_value-r_function = ls_function-function.
+      APPEND ls_value TO value.
     ENDLOOP.
   ENDMETHOD.
 

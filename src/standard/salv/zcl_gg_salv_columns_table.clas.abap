@@ -2,26 +2,13 @@ CLASS zcl_gg_salv_columns_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_co
   PUBLIC SECTION.
     METHODS set_cell_type_column
       IMPORTING value TYPE string.
-    METHODS set_color_column
-      IMPORTING value TYPE string.
-    METHODS set_exception_column
-      IMPORTING value TYPE any.
     METHODS set_hyperlink_entry_column
       IMPORTING
         value TYPE any.
-    METHODS get_color_column
-      RETURNING
-        VALUE(value) TYPE zgg_lvc_fname.
-    METHODS get_exception_column
-      RETURNING
-        VALUE(value) TYPE zgg_lvc_fname.
 
   PROTECTED SECTION.
     METHODS create_column REDEFINITION.
 
-  PRIVATE SECTION.
-    DATA mv_color_column TYPE zgg_lvc_fname.
-    DATA mv_exception_column TYPE zgg_lvc_fname.
 ENDCLASS.
 
 CLASS zcl_gg_salv_columns_table IMPLEMENTATION.
@@ -37,29 +24,7 @@ CLASS zcl_gg_salv_columns_table IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
-  METHOD get_color_column.
-    value = mv_color_column.
-  ENDMETHOD.
-
-  METHOD get_exception_column.
-    value = mv_exception_column.
-  ENDMETHOD.
-
-  METHOD set_exception_column.
-* The exception column stays on screen; the grid shows its values as lights.
-    mv_exception_column = value.
-  ENDMETHOD.
-
   METHOD set_cell_type_column.
-    TRY.
-        get_column( CONV zgg_lvc_fname( value ) )->set_technical( abap_true ).
-      CATCH cx_root.
-        RETURN.
-    ENDTRY.
-  ENDMETHOD.
-
-  METHOD set_color_column.
-    mv_color_column = value.
     TRY.
         get_column( CONV zgg_lvc_fname( value ) )->set_technical( abap_true ).
       CATCH cx_root.

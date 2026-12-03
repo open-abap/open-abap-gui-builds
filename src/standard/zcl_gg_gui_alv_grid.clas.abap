@@ -56,13 +56,13 @@ CLASS zcl_gg_gui_alv_grid DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_alv_grid_
         VALUE(is_variant)    TYPE disvariant OPTIONAL
         i_save               TYPE c OPTIONAL
         i_default            TYPE abap_bool DEFAULT abap_true
-        is_layout            TYPE any OPTIONAL
+        VALUE(is_layout)     TYPE zgg_lvc_s_layo OPTIONAL
         is_print             TYPE any OPTIONAL
         it_special_groups    TYPE any OPTIONAL
         it_toolbar_excluding TYPE any OPTIONAL
         it_hyperlink         TYPE any OPTIONAL
         it_alv_graphics      TYPE any OPTIONAL
-        it_except_qinfo      TYPE any OPTIONAL
+        it_except_qinfo      TYPE zgg_lvc_t_qinf OPTIONAL
         ir_salv_adapter      TYPE REF TO object OPTIONAL
       CHANGING
         it_outtab            TYPE STANDARD TABLE
@@ -81,8 +81,8 @@ CLASS zcl_gg_gui_alv_grid DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_alv_grid_
 
     METHODS refresh_table_display
       IMPORTING
-        is_stable      TYPE any OPTIONAL
-        i_soft_refresh TYPE abap_bool OPTIONAL
+        VALUE(is_stable)      TYPE zgg_lvc_s_stbl OPTIONAL
+        VALUE(i_soft_refresh) TYPE char1 OPTIONAL
       EXCEPTIONS
         finished.
 

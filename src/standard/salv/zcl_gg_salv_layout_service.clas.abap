@@ -20,6 +20,12 @@ CLASS zcl_gg_salv_layout_service DEFINITION PUBLIC.
     CLASS-METHODS get_layouts
       IMPORTING
         s_key           TYPE zgg_salv_s_layout_key
+        layout          TYPE clike DEFAULT '*'
+        restrict        TYPE zgg_salv_de_layout_restriction DEFAULT zif_gg_salv_c_layout=>restrict_none
+        with_default    TYPE abap_bool DEFAULT abap_true
+        with_text       TYPE abap_bool DEFAULT abap_true
+        mandt           TYPE mandt DEFAULT sy-mandt
+        bypass_buffer   TYPE abap_bool DEFAULT abap_false
       RETURNING
         VALUE(t_layout) TYPE zgg_salv_t_layout_info.
 ENDCLASS.

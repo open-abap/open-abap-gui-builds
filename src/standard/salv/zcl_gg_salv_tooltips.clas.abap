@@ -1,0 +1,6 @@
+CLASS zcl_gg_salv_tooltips DEFINITION PUBLIC.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS zcl_gg_salv_tooltips IMPLEMENTATION.
+ENDCLASS.
