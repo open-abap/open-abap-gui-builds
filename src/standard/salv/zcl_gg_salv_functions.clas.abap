@@ -26,7 +26,7 @@ CLASS zcl_gg_salv_functions DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
 
     METHODS set_all
       IMPORTING
-        flag TYPE abap_bool DEFAULT abap_true.
+        value TYPE abap_bool DEFAULT abap_true.
 
     METHODS get_functions
       RETURNING
@@ -94,9 +94,9 @@ CLASS zcl_gg_salv_functions IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD set_all.
-    mv_all = flag.
+    mv_all = value.
     LOOP AT mt_functions INTO DATA(ls_function).
-      ls_function-function->set_visible( flag ).
+      ls_function-function->set_visible( value ).
       MODIFY mt_functions FROM ls_function INDEX sy-tabix.
     ENDLOOP.
   ENDMETHOD.
