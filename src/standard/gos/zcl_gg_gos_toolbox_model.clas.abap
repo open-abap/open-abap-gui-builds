@@ -1,0 +1,6 @@
+CLASS zcl_gg_gos_toolbox_model DEFINITION PUBLIC.
+  PUBLIC SECTION.
+ENDCLASS.
+
+CLASS zcl_gg_gos_toolbox_model IMPLEMENTATION.
+ENDCLASS.
