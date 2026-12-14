@@ -48,6 +48,28 @@ CLASS ltcl_lporb_service IMPLEMENTATION.
   ENDMETHOD.
 ENDCLASS.
 
+CLASS ltcl_multiple_service DEFINITION INHERITING FROM zcl_gg_gos_service FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES zif_gg_gos_service_multiple.
+  PROTECTED SECTION.
+    METHODS check_status REDEFINITION.
+ENDCLASS.
+
+CLASS ltcl_multiple_service IMPLEMENTATION.
+  METHOD check_status.
+    ep_status = zcl_gg_gos_service=>mp_status_active.
+    me->zif_gg_gos_service_multiple~gp_active = abap_true.
+  ENDMETHOD.
+
+  METHOD zif_gg_gos_service_multiple~execute_function.
+    RETURN.
+  ENDMETHOD.
+
+  METHOD zif_gg_gos_service_multiple~get_function_list.
+    RETURN.
+  ENDMETHOD.
+ENDCLASS.
+
 CLASS ltcl_gos_service DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     DATA mv_changed_status TYPE zgg_sgs_status.
@@ -58,6 +80,7 @@ CLASS ltcl_gos_service DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HA
     METHODS redefined_service FOR TESTING.
     METHODS update_raises_event FOR TESTING.
     METHODS lporb_objtype_group FOR TESTING.
+    METHODS multiple_service_active FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_gos_service IMPLEMENTATION.
@@ -123,5 +146,17 @@ CLASS ltcl_gos_service IMPLEMENTATION.
                                         exp = 'BO' ).
     cl_abap_unit_assert=>assert_equals( act = lv_status
                                         exp = zcl_gg_gos_service=>mp_status_active ).
+  ENDMETHOD.
+
+  METHOD multiple_service_active.
+    DATA lv_status TYPE zgg_sgs_status.
+    DATA(lo_service) = NEW ltcl_multiple_service( ).
+
+    lo_service->set_object( EXPORTING is_object = VALUE #( objtype = 'BUS2032'
+                                                           objkey  = '0000004711' )
+                            IMPORTING ep_status = lv_status ).
+    cl_abap_unit_assert=>assert_equals( act = lv_status
+                                        exp = zcl_gg_gos_service=>mp_status_active ).
+    cl_abap_unit_assert=>assert_true( lo_service->zif_gg_gos_service_multiple~gp_active ).
   ENDMETHOD.
 ENDCLASS.
