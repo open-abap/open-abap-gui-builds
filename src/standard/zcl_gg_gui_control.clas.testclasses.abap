@@ -59,6 +59,7 @@ CLASS ltcl_control_helpers IMPLEMENTATION.
         result = result && ls_row-carrier.
       ENDIF.
     ENDLOOP.
+    zcl_gg_gui_runtime=>clear( ).
   ENDMETHOD.
 
   METHOD grid_keeps.
@@ -177,10 +178,14 @@ CLASS ltcl_control_helpers IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = salv_keeps( option = 'EQ' low = 'LH' sign = 'E' )
                                         exp = 'AAUA'
                                         msg = 'salv EQ excluding' ).
-* An unrecognised option drops every row in SALV.
-    cl_abap_unit_assert=>assert_equals( act = salv_keeps( option = 'ZZ' low = 'LH' )
-                                        exp = ''
-                                        msg = 'salv unknown option' ).
+* An unknown option is an error in SALV.
+    TRY.
+        salv_keeps( option = 'ZZ'
+                    low    = 'LH' ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_gg_salv_data_error.
+        RETURN.
+    ENDTRY.
   ENDMETHOD.
 
   METHOD grid_filter_options.
@@ -225,8 +230,8 @@ CLASS ltcl_control_helpers IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD column_tree_indent.
-    DATA lt_nodes TYPE zgg_treemcnota.
-    DATA lt_items TYPE zgg_treemcitac.
+    DATA lt_nodes TYPE zgg_treev_ntab.
+    DATA lt_items TYPE STANDARD TABLE OF zgg_mtreeitm WITH DEFAULT KEY.
     DATA lo_tree TYPE REF TO zcl_gg_gui_column_tree.
 
     lo_tree = NEW zcl_gg_gui_column_tree(

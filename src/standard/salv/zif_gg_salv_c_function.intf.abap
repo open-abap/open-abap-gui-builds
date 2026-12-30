@@ -1,0 +1,56 @@
+INTERFACE zif_gg_salv_c_function PUBLIC.
+
+  CONSTANTS sort_asc TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_sort_asc.
+  CONSTANTS sort_desc TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_sort_dsc.
+  CONSTANTS detail TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_detail.
+  CONSTANTS outline TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_auf.
+  CONSTANTS filter TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_filter.
+  CONSTANTS filter_delete TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_delete_filter.
+  CONSTANTS abc_analysis TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_call_abc.
+  CONSTANTS view_excel TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_view_excel.
+  CONSTANTS view_lotus TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_view_lotus.
+  CONSTANTS view_crystal TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_view_crystal.
+  CONSTANTS view_grid TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_view_grid.
+  CONSTANTS print_preview TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_print_prev.
+  CONSTANTS print TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_print_back.
+  CONSTANTS layout_change TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_current_variant.
+  CONSTANTS layout_save TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_save_variant.
+  CONSTANTS layout_load TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_load_variant.
+  CONSTANTS layout_maintain TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_maintain_variant.
+  CONSTANTS agg_totals TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_sum.
+  CONSTANTS agg_min TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_minimum.
+  CONSTANTS agg_max TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_maximum.
+  CONSTANTS agg_average TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_average.
+  CONSTANTS agg_count TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_count.
+  CONSTANTS subtotals TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_subtot.
+  CONSTANTS graphics TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_graph.
+  CONSTANTS export_xml TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_call_xml_export.
+  CONSTANTS export_html TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_html.
+  CONSTANTS export_wordprocessor TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_word_processor.
+  CONSTANTS export_spreadsheet TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_call_xxl.
+  CONSTANTS export_localfile TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_pc_file.
+  CONSTANTS export_mail TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_to_office.
+  CONSTANTS export_send TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_send.
+  CONSTANTS system_localfile TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_pc_file.
+  CONSTANTS find TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_find.
+  CONSTANTS find_more TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_find_more.
+  CONSTANTS export_url TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_url_copy_to_clipboard.
+  CONSTANTS export_folder TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_call_xint.
+  CONSTANTS all_select TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_select_all.
+  CONSTANTS all_deselect TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_deselect_all.
+  CONSTANTS compress TYPE zgg_salv_de_function VALUE '&OMP'.
+  CONSTANTS expand TYPE zgg_salv_de_function VALUE '&XPA'.
+  CONSTANTS callreport TYPE zgg_salv_de_function VALUE '&EB9'.
+  CONSTANTS f1 TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_help.
+  CONSTANTS continue TYPE zgg_salv_de_function VALUE '&ONT'.
+  CONSTANTS cancel TYPE zgg_salv_de_function VALUE '&AC1'.
+  CONSTANTS info TYPE zgg_salv_de_function VALUE '&INFO'.
+  CONSTANTS f2 TYPE zgg_salv_de_function VALUE '&IC1'.
+  CONSTANTS column_invisible TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_col_invisible.
+  CONSTANTS column_optimze TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_col_optimize.
+  CONSTANTS columns_to_fix TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_fix_columns.
+  CONSTANTS columns_to_unfix TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_unfix_columns.
+  CONSTANTS f4 TYPE zgg_salv_de_function VALUE '&F4'.
+  CONSTANTS help TYPE zgg_salv_de_function VALUE zcl_gg_gui_alv_grid=>mc_fc_help.
+
+ENDINTERFACE.

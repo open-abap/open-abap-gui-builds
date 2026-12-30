@@ -3,6 +3,7 @@ CLASS ltcl_salv_hierseq_support DEFINITION FINAL FOR TESTING DURATION SHORT RISK
     METHODS renders_related_levels FOR TESTING
       RAISING
         zcx_gg_salv_data_error
+        zcx_gg_salv_existing
         zcx_gg_salv_not_found.
     METHODS hides_technical_levels FOR TESTING
       RAISING

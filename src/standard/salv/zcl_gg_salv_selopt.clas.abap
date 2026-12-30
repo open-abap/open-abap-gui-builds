@@ -85,7 +85,12 @@ CLASS zcl_gg_salv_selopt IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD set_option.
-    mv_option = value.
+    CASE value.
+      WHEN 'EQ' OR 'NE' OR 'BT' OR 'NB' OR 'GE' OR 'GT' OR 'LE' OR 'LT' OR 'CP' OR 'NP'.
+        mv_option = value.
+      WHEN OTHERS.
+        RAISE EXCEPTION TYPE zcx_gg_salv_data_error.
+    ENDCASE.
   ENDMETHOD.
 
   METHOD set_low.

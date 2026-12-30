@@ -109,21 +109,21 @@ CLASS zcl_gg_salv_hierseq_level IMPLEMENTATION.
 
   METHOD get_sorts.
     IF mo_sorts IS NOT BOUND.
-      mo_sorts = NEW zcl_gg_salv_sorts( ).
+      mo_sorts = NEW zcl_gg_salv_sorts( get_columns( ) ).
     ENDIF.
     value = mo_sorts.
   ENDMETHOD.
 
   METHOD get_filters.
     IF mo_filters IS NOT BOUND.
-      mo_filters = NEW zcl_gg_salv_filters( ).
+      mo_filters = NEW zcl_gg_salv_filters( get_columns( ) ).
     ENDIF.
     value = mo_filters.
   ENDMETHOD.
 
   METHOD get_aggregations.
     IF mo_aggregations IS NOT BOUND.
-      mo_aggregations = NEW zcl_gg_salv_aggregations( ).
+      mo_aggregations = NEW zcl_gg_salv_aggregations( get_columns( ) ).
     ENDIF.
     value = mo_aggregations.
   ENDMETHOD.

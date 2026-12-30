@@ -21,6 +21,7 @@ DATA go_hierseq TYPE REF TO zcl_gg_salv_hierseq_table.
 DATA go_columns TYPE REF TO zcl_gg_salv_columns_hierseq.
 DATA go_column TYPE REF TO zcl_gg_salv_column.
 DATA gx_data TYPE REF TO zcx_gg_salv_data_error.
+DATA gx_existing TYPE REF TO zcx_gg_salv_existing.
 DATA gx_not_found TYPE REF TO zcx_gg_salv_not_found.
 
 START-OF-SELECTION.
@@ -76,6 +77,8 @@ START-OF-SELECTION.
       MESSAGE gx_not_found TYPE 'E'.
     CATCH zcx_gg_salv_data_error INTO gx_data.
       MESSAGE gx_data TYPE 'E'.
+    CATCH zcx_gg_salv_existing INTO gx_existing.
+      MESSAGE gx_existing TYPE 'E'.
   ENDTRY.
 
   go_hierseq->display( ).

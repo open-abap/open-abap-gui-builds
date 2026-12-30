@@ -1,5 +1,22 @@
-CLASS zcl_gg_salv_filters DEFINITION PUBLIC.
+CLASS zcl_gg_salv_filters DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table.
   PUBLIC SECTION.
+    METHODS constructor
+      IMPORTING
+        r_columns TYPE REF TO zcl_gg_salv_columns.
+
+    METHODS is_filter_allowed
+      IMPORTING
+        columnname   TYPE zgg_lvc_fname
+      RETURNING
+        VALUE(value) TYPE abap_bool.
+
+    METHODS set_filter_allowed
+      IMPORTING
+        columnname TYPE zgg_lvc_fname
+        value      TYPE abap_bool DEFAULT abap_true
+      RAISING
+        zcx_gg_salv_not_found.
+
 
     METHODS clear.
 
@@ -40,15 +57,40 @@ CLASS zcl_gg_salv_filters DEFINITION PUBLIC.
         zcx_gg_salv_not_found.
 
   PRIVATE SECTION.
+    DATA mo_columns TYPE REF TO zcl_gg_salv_columns.
+    DATA mt_not_allowed TYPE STANDARD TABLE OF zgg_lvc_fname WITH DEFAULT KEY.
     DATA mt_filters TYPE zgg_salv_t_filter_ref.
 
 ENDCLASS.
 
 CLASS zcl_gg_salv_filters IMPLEMENTATION.
+  METHOD constructor.
+    mo_columns = r_columns.
+  ENDMETHOD.
+
+  METHOD is_filter_allowed.
+    value = xsdbool( NOT line_exists( mt_not_allowed[ table_line = columnname ] ) ).
+  ENDMETHOD.
+
+  METHOD set_filter_allowed.
+    IF mo_columns IS BOUND.
+      mo_columns->get_column_position( columnname ).
+    ENDIF.
+    DATA(lv_columnname) = columnname.
+    DELETE mt_not_allowed WHERE table_line = lv_columnname.
+    IF value = abap_false.
+      APPEND lv_columnname TO mt_not_allowed.
+      DELETE mt_filters WHERE columnname = lv_columnname.
+    ENDIF.
+  ENDMETHOD.
+
 
   METHOD add_filter.
-    IF columnname IS INITIAL.
+    IF columnname IS INITIAL OR is_filter_allowed( columnname ) = abap_false.
       RAISE EXCEPTION TYPE zcx_gg_salv_data_error.
+    ENDIF.
+    IF mo_columns IS BOUND.
+      mo_columns->get_column_position( columnname ).
     ENDIF.
     IF option IS INITIAL.
       RAISE EXCEPTION TYPE zcx_gg_salv_data_error.

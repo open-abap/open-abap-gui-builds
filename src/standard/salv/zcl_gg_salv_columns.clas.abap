@@ -1,10 +1,18 @@
-CLASS zcl_gg_salv_columns DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl_gg_salv_tree zcl_gg_salv_hierseq_level.
+CLASS zcl_gg_salv_columns DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl_gg_salv_tree zcl_gg_salv_hierseq_level zcl_gg_salv_controller_meta.
   PUBLIC SECTION.
 
     METHODS set_column_position
       IMPORTING
         columnname TYPE zgg_lvc_fname
         position   TYPE i OPTIONAL.
+
+    METHODS get_column_position
+      IMPORTING
+        columnname   TYPE zgg_lvc_fname
+      RETURNING
+        VALUE(value) TYPE i
+      RAISING
+        zcx_gg_salv_not_found.
 
     METHODS get_column
       IMPORTING
@@ -21,6 +29,10 @@ CLASS zcl_gg_salv_columns DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl
     METHODS get
       RETURNING
         VALUE(value) TYPE zgg_salv_t_column_ref.
+
+    METHODS is_optimized
+      RETURNING
+        VALUE(value) TYPE abap_bool.
 
   PROTECTED SECTION.
     METHODS add_column
@@ -40,7 +52,8 @@ CLASS zcl_gg_salv_columns DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl
     TYPES ty_column_states TYPE STANDARD TABLE OF ty_column_state WITH DEFAULT KEY.
     DATA mt_columns TYPE ty_column_states.
     DATA mv_optimize TYPE abap_bool.
-
+* The output the columns belong to.
+    DATA mo_table TYPE REF TO zcl_gg_salv_table.
 ENDCLASS.
 
 CLASS zcl_gg_salv_columns IMPLEMENTATION.
@@ -55,6 +68,14 @@ CLASS zcl_gg_salv_columns IMPLEMENTATION.
 
   METHOD set_optimize.
     mv_optimize = value.
+  ENDMETHOD.
+
+  METHOD get_column_position.
+    READ TABLE mt_columns TRANSPORTING NO FIELDS WITH KEY columnname = columnname.
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION TYPE zcx_gg_salv_not_found.
+    ENDIF.
+    value = sy-tabix.
   ENDMETHOD.
 
   METHOD get_column.
@@ -93,6 +114,10 @@ CLASS zcl_gg_salv_columns IMPLEMENTATION.
 
   METHOD create_column.
     value = NEW zcl_gg_salv_column( columnname = columnname ).
+  ENDMETHOD.
+
+  METHOD is_optimized.
+    value = mv_optimize.
   ENDMETHOD.
 
 ENDCLASS.
