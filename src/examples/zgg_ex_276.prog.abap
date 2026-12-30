@@ -9,11 +9,11 @@ TYPES: BEGIN OF ty_order,
        END OF ty_order.
 TYPES ty_orders TYPE STANDARD TABLE OF ty_order WITH DEFAULT KEY.
 
-CLASS lcl_order_grid DEFINITION INHERITING FROM zcl_gg_gui_alv_grid.
+CLASS lcl_order_grid DEFINITION INHERITING FROM cl_gui_alv_grid.
   PUBLIC SECTION.
     METHODS load.
     METHODS mark_largest.
-    METHODS picked FOR EVENT double_click OF zcl_gg_gui_alv_grid
+    METHODS picked FOR EVENT double_click OF cl_gui_alv_grid
       IMPORTING e_row.
 
   PRIVATE SECTION.
@@ -97,11 +97,11 @@ ENDMODULE.
 CLASS lcl_order_grid IMPLEMENTATION.
   METHOD load.
     mt_orders = VALUE #( ( vbeln = '4711' value = 100 ) ( vbeln = '4712' value = 300 ) ( vbeln = '4713' value = 200 ) ).
-    DATA(lt_fields) = VALUE zgg_lvc_t_fcat( ( fieldname = 'VBELN' coltext = 'Order' outputlen = 12 )
+    DATA(lt_fields) = VALUE lvc_t_fcat( ( fieldname = 'VBELN' coltext = 'Order' outputlen = 12 )
                                         ( fieldname = 'VALUE' coltext = 'Value' outputlen = 10 ) ).
     set_table_for_first_display(
       EXPORTING
-        is_layout       = VALUE zgg_lvc_s_layo( info_fname = 'ROWCOLOR' )
+        is_layout       = VALUE lvc_s_layo( info_fname = 'ROWCOLOR' )
       CHANGING
         it_outtab       = mt_orders
         it_fieldcatalog = lt_fields ).
@@ -127,7 +127,7 @@ CLASS lcl_order_grid IMPLEMENTATION.
   METHOD picked.
     READ TABLE mt_orders INDEX e_row-index INTO DATA(ls_order).
     gv_state = |Order { ls_order-vbeln }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -169,7 +169,7 @@ ENDCLASS.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     gv_state = 'Ready'.
   ENDMETHOD.
 

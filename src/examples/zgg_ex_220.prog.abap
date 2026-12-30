@@ -11,9 +11,9 @@ TYPES: BEGIN OF ty_flight,
 
 DATA gt_empty TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA go_tree TYPE REF TO zcl_gg_salv_tree.
-DATA go_carrier TYPE REF TO zcl_gg_salv_node.
-DATA gv_text TYPE zgg_lvc_value.
+DATA go_tree TYPE REF TO cl_salv_tree.
+DATA go_carrier TYPE REF TO cl_salv_node.
+DATA gv_text TYPE lvc_value.
 
 START-OF-SELECTION.
   gt_flights = VALUE #(
@@ -22,7 +22,7 @@ START-OF-SELECTION.
     ( carrid = 'UA' connid = '0941' seats = 210 price = '879.82' ) ).
 
   TRY.
-      zcl_gg_salv_tree=>factory(
+      cl_salv_tree=>factory(
         IMPORTING
           r_salv_tree = go_tree
         CHANGING
@@ -40,7 +40,7 @@ START-OF-SELECTION.
         IF go_carrier IS NOT BOUND OR go_carrier->get_text( ) <> gv_text.
           go_carrier = go_tree->get_nodes( )->add_node(
             related_node   = ''
-            relationship   = zcl_gg_gui_column_tree=>relat_last_child
+            relationship   = cl_gui_column_tree=>relat_last_child
             collapsed_icon = '@FN@'
             expanded_icon  = '@FO@'
             text           = gv_text ).
@@ -48,11 +48,11 @@ START-OF-SELECTION.
         gv_text = |{ gs_flight-carrid } { gs_flight-connid }|.
         go_tree->get_nodes( )->add_node(
           related_node = go_carrier->get_key( )
-          relationship = zcl_gg_gui_column_tree=>relat_last_child
+          relationship = cl_gui_column_tree=>relat_last_child
           data_row     = gs_flight
           text         = gv_text ).
       ENDLOOP.
       go_tree->display( ).
-    CATCH zcx_gg_salv_error INTO DATA(gx_error).
+    CATCH cx_salv_error INTO DATA(gx_error).
       WRITE / gx_error->get_text( ).
   ENDTRY.

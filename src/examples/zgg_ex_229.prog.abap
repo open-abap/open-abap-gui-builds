@@ -12,19 +12,19 @@ CLASS lcl_tree DEFINITION.
 
   PRIVATE SECTION.
     TYPES BEGIN OF ty_item.
-    INCLUDE TYPE zgg_treev_item.
+    INCLUDE TYPE treev_item.
     TYPES text TYPE c LENGTH 40.
     TYPES END OF ty_item.
     TYPES ty_items TYPE STANDARD TABLE OF ty_item WITH DEFAULT KEY.
 
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_tree TYPE REF TO zcl_gg_gui_list_tree.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_tree TYPE REF TO cl_gui_list_tree.
 
     METHODS on_item
-      FOR EVENT item_double_click OF zcl_gg_gui_list_tree
+      FOR EVENT item_double_click OF cl_gui_list_tree
       IMPORTING node_key item_name.
     METHODS on_key
-      FOR EVENT item_keypress OF zcl_gg_gui_list_tree
+      FOR EVENT item_keypress OF cl_gui_list_tree
       IMPORTING node_key item_name key.
 ENDCLASS.
 
@@ -57,40 +57,40 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD constructor.
-    DATA ls_header TYPE zgg_treev_hhdr.
+    DATA ls_header TYPE treev_hhdr.
     DATA lt_events TYPE cntl_simple_events.
-    DATA lt_nodes TYPE zgg_treev_ntab.
+    DATA lt_nodes TYPE treev_ntab.
     DATA lt_items TYPE ty_items.
 
     mo_container = NEW #( container_name = 'CC_MAIN' ).
     ls_header-heading = 'Object'.
     ls_header-width = 40.
     mo_tree = NEW #( parent              = mo_container
-                     node_selection_mode = zcl_gg_gui_list_tree=>node_sel_mode_single
+                     node_selection_mode = cl_gui_list_tree=>node_sel_mode_single
                      item_selection      = 'X'
                      with_headers        = 'X'
                      hierarchy_header    = ls_header ).
     mo_tree->list_header_set_text( 'Details' ).
     lt_events = VALUE #(
-      ( eventid = zcl_gg_gui_list_tree=>eventid_item_double_click )
-      ( eventid = zcl_gg_gui_list_tree=>eventid_item_keypress ) ).
+      ( eventid = cl_gui_list_tree=>eventid_item_double_click )
+      ( eventid = cl_gui_list_tree=>eventid_item_keypress ) ).
     mo_tree->set_registered_events( lt_events ).
-    mo_tree->add_key_stroke( zcl_gg_gui_list_tree=>key_f4 ).
+    mo_tree->add_key_stroke( cl_gui_list_tree=>key_f4 ).
     SET HANDLER on_item FOR mo_tree.
     SET HANDLER on_key FOR mo_tree.
 
     lt_nodes = VALUE #(
       ( node_key = 'PROG' isfolder = 'X' last_hitem = '1' )
-      ( node_key = 'MAIN' relatkey = 'PROG' relatship = zcl_gg_gui_list_tree=>relat_last_child last_hitem = '2' )
-      ( node_key = 'TEST' relatkey = 'PROG' relatship = zcl_gg_gui_list_tree=>relat_last_child last_hitem = '1' ) ).
+      ( node_key = 'MAIN' relatkey = 'PROG' relatship = cl_gui_list_tree=>relat_last_child last_hitem = '2' )
+      ( node_key = 'TEST' relatkey = 'PROG' relatship = cl_gui_list_tree=>relat_last_child last_hitem = '1' ) ).
     lt_items = VALUE #(
-      ( node_key = 'PROG' item_name = '1' class = zcl_gg_gui_list_tree=>item_class_text text = 'Programs' )
-      ( node_key = 'MAIN' item_name = '1' class = zcl_gg_gui_list_tree=>item_class_text text = 'ZMAIN' length = 10 )
-      ( node_key = 'MAIN' item_name = '2' class = zcl_gg_gui_list_tree=>item_class_text text = 'active' )
-      ( node_key = 'MAIN' item_name = '3' class = zcl_gg_gui_list_tree=>item_class_text text = 'Main program' length = 20 usebgcolor = 'X' )
-      ( node_key = 'MAIN' item_name = '4' class = zcl_gg_gui_list_tree=>item_class_text text = 'WRITE' font = zcl_gg_gui_list_tree=>item_font_fixed )
-      ( node_key = 'TEST' item_name = '1' class = zcl_gg_gui_list_tree=>item_class_text text = 'ZTEST' )
-      ( node_key = 'TEST' item_name = '3' class = zcl_gg_gui_list_tree=>item_class_text text = 'Test program' length = 20 ) ).
+      ( node_key = 'PROG' item_name = '1' class = cl_gui_list_tree=>item_class_text text = 'Programs' )
+      ( node_key = 'MAIN' item_name = '1' class = cl_gui_list_tree=>item_class_text text = 'ZMAIN' length = 10 )
+      ( node_key = 'MAIN' item_name = '2' class = cl_gui_list_tree=>item_class_text text = 'active' )
+      ( node_key = 'MAIN' item_name = '3' class = cl_gui_list_tree=>item_class_text text = 'Main program' length = 20 usebgcolor = 'X' )
+      ( node_key = 'MAIN' item_name = '4' class = cl_gui_list_tree=>item_class_text text = 'WRITE' font = cl_gui_list_tree=>item_font_fixed )
+      ( node_key = 'TEST' item_name = '1' class = cl_gui_list_tree=>item_class_text text = 'ZTEST' )
+      ( node_key = 'TEST' item_name = '3' class = cl_gui_list_tree=>item_class_text text = 'Test program' length = 20 ) ).
     mo_tree->add_nodes_and_items( node_table                = lt_nodes
                                   item_table                = lt_items
                                   item_table_structure_name = 'MTREEITM' ).
@@ -115,10 +115,10 @@ CLASS lcl_tree IMPLEMENTATION.
                             text      = 'Unit test' ).
     mo_tree->item_set_alignment( node_key  = 'TEST'
                                  item_name = '3'
-                                 alignment = zcl_gg_gui_list_tree=>align_right ).
+                                 alignment = cl_gui_list_tree=>align_right ).
     mo_tree->item_set_font( node_key  = 'TEST'
                             item_name = '3'
-                            font      = zcl_gg_gui_list_tree=>item_font_fixed ).
+                            font      = cl_gui_list_tree=>item_font_fixed ).
     mo_tree->item_set_hidden( node_key  = 'MAIN'
                               item_name = '4'
                               hidden    = 'X' ).
@@ -143,11 +143,11 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD on_item.
     gv_state = |Double click on { node_key } item { item_name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_key.
     gv_state = |Key { key } on { node_key } item { item_name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

@@ -21,19 +21,19 @@ CLASS lcl_model DEFINITION.
              weight  TYPE i,
            END OF ty_route.
     DATA mt_routes TYPE STANDARD TABLE OF ty_route WITH DEFAULT KEY.
-    DATA mo_tree TYPE REF TO zcl_gg_salv_tree.
-    DATA mo_functions TYPE REF TO zcl_gg_salv_functions_tree.
-    DATA mo_north TYPE REF TO zcl_gg_salv_node.
-    DATA mo_first TYPE REF TO zcl_gg_salv_node.
+    DATA mo_tree TYPE REF TO cl_salv_tree.
+    DATA mo_functions TYPE REF TO cl_salv_functions_tree.
+    DATA mo_north TYPE REF TO cl_salv_node.
+    DATA mo_first TYPE REF TO cl_salv_node.
 
     METHODS fill
       RAISING
-        zcx_gg_salv_error.
+        cx_salv_error.
 
-    METHODS on_link FOR EVENT link_click OF zcl_gg_salv_events_tree
+    METHODS on_link FOR EVENT link_click OF cl_salv_events_tree
       IMPORTING columnname node_key.
 
-    METHODS on_double FOR EVENT double_click OF zcl_gg_salv_events_tree
+    METHODS on_double FOR EVENT double_click OF cl_salv_events_tree
       IMPORTING columnname node_key.
 ENDCLASS.
 
@@ -77,9 +77,9 @@ ENDMODULE.
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
     TRY.
-        zcl_gg_salv_tree=>factory(
+        cl_salv_tree=>factory(
           EXPORTING
-            r_container = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_tree = mo_tree
           CHANGING
@@ -88,13 +88,13 @@ CLASS lcl_model IMPLEMENTATION.
           ls_column-r_column->set_medium_text( to_mixed( ls_column-columnname ) ).
         ENDLOOP.
         fill( ).
-      CATCH zcx_gg_salv_error.
+      CATCH cx_salv_error.
         RETURN.
     ENDTRY.
     mo_functions = mo_tree->get_functions( ).
     mo_functions->set_all( ).
     mo_tree->get_layout( )->set_key( VALUE #( report = 'ZGG_EX_243' ) ).
-    mo_tree->get_layout( )->set_save_restriction( zif_gg_salv_c_layout=>restrict_none ).
+    mo_tree->get_layout( )->set_save_restriction( if_salv_c_layout=>restrict_none ).
     DATA(lo_events) = mo_tree->get_event( ).
     SET HANDLER on_link FOR lo_events.
     SET HANDLER on_double FOR lo_events.
@@ -104,15 +104,15 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD fill.
     DATA(lo_nodes) = mo_tree->get_nodes( ).
     mo_north = lo_nodes->add_node( related_node = ''
-                                   relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                   relationship = cl_gui_column_tree=>relat_last_child
                                    text         = 'North'
                                    folder       = abap_true ).
     mo_first = lo_nodes->add_node( related_node = mo_north->get_key( )
-                                   relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                   relationship = cl_gui_column_tree=>relat_last_child
                                    data_row     = VALUE ty_route( carrier = 'Rail' trips = 4 weight = 800 )
                                    text         = 'Oslo' ).
     lo_nodes->add_node( related_node = mo_north->get_key( )
-                        relationship = zcl_gg_gui_column_tree=>relat_last_child
+                        relationship = cl_gui_column_tree=>relat_last_child
                         data_row     = VALUE ty_route( carrier = 'Ship' trips = 2 weight = 3000 )
                         text         = 'Bergen' ).
     mo_north->expand( ).
@@ -131,10 +131,10 @@ CLASS lcl_model IMPLEMENTATION.
     mo_functions->set_layout_load( abap_true ).
     mo_functions->set_layout_change( abap_false ).
     TRY.
-        mo_functions->enable_function( name    = zif_gg_salv_c_function_tree=>agg_average
+        mo_functions->enable_function( name    = if_salv_c_function_tree=>agg_average
                                        boolean = abap_false ).
         gv_state = 'Average is offered, but not possible'.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_wrong_call.
+      CATCH cx_salv_not_found cx_salv_wrong_call.
         gv_state = 'No such function'.
     ENDTRY.
   ENDMETHOD.
@@ -153,9 +153,9 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD all_functions.
     mo_functions->set_all( ).
     TRY.
-        mo_functions->enable_function( name    = zif_gg_salv_c_function_tree=>agg_average
+        mo_functions->enable_function( name    = if_salv_c_function_tree=>agg_average
                                        boolean = abap_true ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_wrong_call.
+      CATCH cx_salv_not_found cx_salv_wrong_call.
         gv_state = 'No such function'.
         RETURN.
     ENDTRY.
@@ -180,14 +180,14 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD items.
     TRY.
         DATA(lo_item) = mo_first->get_item( 'CARRIER' ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
-    lo_item->set_type( zif_gg_salv_c_item_type=>checkbox ).
+    lo_item->set_type( if_salv_c_item_type=>checkbox ).
     lo_item->set_value( 'Rail+Road' ).
     lo_item->set_editable( abap_true ).
     lo_item->set_checked( abap_true ).
-    lo_item->set_style( zif_gg_salv_c_tree_style=>emphasized_a ).
+    lo_item->set_style( if_salv_c_tree_style=>emphasized_a ).
     mo_tree->get_selections( )->set_selected_item( lo_item ).
     DATA(lo_selected) = mo_tree->get_selections( )->get_selected_item( ).
     gv_state = |{ lo_selected->get_value( ) } type { lo_selected->get_type( ) } style { lo_selected->get_style( ) }|

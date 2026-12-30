@@ -24,12 +24,12 @@ CLASS lcl_model DEFINITION.
              quantity TYPE i,
            END OF ty_stock.
     DATA mt_stock TYPE STANDARD TABLE OF ty_stock WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mo_functions TYPE REF TO zcl_gg_salv_functions_list.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mo_functions TYPE REF TO cl_salv_functions_list.
 
     METHODS show.
     METHODS on_function
-      FOR EVENT added_function OF zcl_gg_salv_events_table
+      FOR EVENT added_function OF cl_salv_events_table
       IMPORTING e_salv_function.
 ENDCLASS.
 
@@ -83,14 +83,14 @@ CLASS lcl_model IMPLEMENTATION.
       ( plant = '1000' material = 'Valve' quantity = 140 )
       ( plant = '2000' material = 'Pump' quantity = 7 ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_stock ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     mo_functions = mo_alv->get_functions( ).
@@ -146,26 +146,26 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD hide.
     TRY.
-        mo_functions->set_function( name    = zif_gg_salv_c_function=>sort_desc
+        mo_functions->set_function( name    = if_salv_c_function=>sort_desc
                                     boolean = abap_false ).
         mo_alv->refresh( ).
-        gv_state = |Descending: { mo_functions->is_visible( zif_gg_salv_c_function=>sort_desc )
-                   }, still an item: { mo_functions->is_item( zif_gg_salv_c_function=>sort_desc ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_wrong_call.
+        gv_state = |Descending: { mo_functions->is_visible( if_salv_c_function=>sort_desc )
+                   }, still an item: { mo_functions->is_item( if_salv_c_function=>sort_desc ) }|.
+      CATCH cx_salv_not_found cx_salv_wrong_call.
         gv_state = 'No descending sort to hide'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD lock.
     TRY.
-        mo_functions->enable_function( name    = zif_gg_salv_c_function=>find
+        mo_functions->enable_function( name    = if_salv_c_function=>find
                                        boolean = abap_false ).
         mo_functions->enable_function( name    = 'ZORDER'
                                        boolean = abap_false ).
         mo_alv->refresh( ).
-        gv_state = |Find visible: { mo_functions->is_visible( zif_gg_salv_c_function=>find )
-                   }, enabled: { COND #( WHEN mo_functions->is_enabled( zif_gg_salv_c_function=>find ) = abap_true THEN 'yes' ELSE 'no' ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_wrong_call.
+        gv_state = |Find visible: { mo_functions->is_visible( if_salv_c_function=>find )
+                   }, enabled: { COND #( WHEN mo_functions->is_enabled( if_salv_c_function=>find ) = abap_true THEN 'yes' ELSE 'no' ) }|.
+      CATCH cx_salv_not_found cx_salv_wrong_call.
         mo_alv->refresh( ).
         gv_state = 'A function is missing'.
     ENDTRY.
@@ -177,26 +177,26 @@ CLASS lcl_model IMPLEMENTATION.
                                     icon     = '@7K@'
                                     text     = 'Order'
                                     tooltip  = 'Order more'
-                                    position = zif_gg_salv_c_function_pos=>right_of_salv_functions ).
+                                    position = if_salv_c_function_position=>right_of_salv_functions ).
         mo_functions->add_function( name     = 'ZHOME'
                                     text     = 'Home'
                                     tooltip  = 'First plant'
-                                    position = zif_gg_salv_c_function_pos=>left_of_salv_functions ).
+                                    position = if_salv_c_function_position=>left_of_salv_functions ).
         show( ).
-      CATCH zcx_gg_salv_existing zcx_gg_salv_wrong_call.
+      CATCH cx_salv_existing cx_salv_wrong_call.
         gv_state = 'The functions are there already'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD drop.
-    DATA lo_function TYPE REF TO zcl_gg_salv_function.
+    DATA lo_function TYPE REF TO cl_salv_function.
 
     TRY.
         lo_function = mo_functions->get_function( 'ZORDER' ).
         gv_state = |{ lo_function->get_text( ) } ({ lo_function->get_tooltip( ) }) is gone|.
         mo_functions->remove_function( 'ZORDER' ).
         mo_alv->refresh( ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_object_not_found zcx_gg_salv_wrong_call.
+      CATCH cx_salv_not_found cx_salv_object_not_found cx_salv_wrong_call.
         gv_state = 'Nothing to drop'.
     ENDTRY.
   ENDMETHOD.
@@ -212,20 +212,20 @@ CLASS lcl_model IMPLEMENTATION.
         lv_own = lv_own + 1.
       ENDIF.
     ENDLOOP.
-    gv_state = |{ lv_generic } generic, { lv_own } own; { zif_gg_salv_c_function=>sort_asc } generic: {
-               mo_functions->is_salv_function( zif_gg_salv_c_function=>sort_asc ) }|.
+    gv_state = |{ lv_generic } generic, { lv_own } own; { if_salv_c_function=>sort_asc } generic: {
+               mo_functions->is_salv_function( if_salv_c_function=>sort_asc ) }|.
   ENDMETHOD.
 
   METHOD show.
     mo_alv->refresh( ).
     CASE mo_functions->get_flavour( ).
-      WHEN zif_gg_salv_c_flavour=>all.
+      WHEN if_salv_c_flavour=>all.
         gv_state = 'All functions'.
-      WHEN zif_gg_salv_c_flavour=>default.
+      WHEN if_salv_c_flavour=>default.
         gv_state = 'Default functions'.
-      WHEN zif_gg_salv_c_flavour=>group.
+      WHEN if_salv_c_flavour=>group.
         gv_state = 'Groups of functions'.
-      WHEN zif_gg_salv_c_flavour=>single.
+      WHEN if_salv_c_flavour=>single.
         gv_state = 'Single functions'.
       WHEN OTHERS.
         gv_state = 'No generic functions'.
@@ -234,6 +234,6 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_function.
     gv_state = |{ e_salv_function } pressed|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

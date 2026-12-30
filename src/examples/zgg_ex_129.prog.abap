@@ -1,9 +1,9 @@
 REPORT zgg_ex_129.
 
-DATA go_document TYPE REF TO zcl_gg_dd_document.
-DATA go_table TYPE REF TO zcl_gg_dd_table_element.
-DATA go_column_field TYPE REF TO zcl_gg_dd_area.
-DATA go_column_value TYPE REF TO zcl_gg_dd_area.
+DATA go_document TYPE REF TO cl_dd_document.
+DATA go_table TYPE REF TO cl_dd_table_element.
+DATA go_column_field TYPE REF TO cl_dd_area.
+DATA go_column_value TYPE REF TO cl_dd_area.
 
 START-OF-SELECTION.
   CALL SCREEN 100.
@@ -12,7 +12,7 @@ MODULE status_0100 OUTPUT.
   IF go_document IS INITIAL.
     go_document = NEW #( ).
     go_document->add_text( text      = 'Dynamic & safe document'
-                           sap_style = zcl_gg_dd_area=>heading ).
+                           sap_style = cl_dd_area=>heading ).
     go_document->new_line( ).
     go_document->add_text( text = 'Text with <markup> & attributes stays text.' ).
     go_document->new_line( ).

@@ -9,10 +9,10 @@ TYPES: BEGIN OF ty_flight,
        END OF ty_flight.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA go_alv TYPE REF TO zcl_gg_salv_table.
-DATA go_column TYPE REF TO zcl_gg_salv_column.
-DATA gx_msg TYPE REF TO zcx_gg_salv_msg.
-DATA gx_not_found TYPE REF TO zcx_gg_salv_not_found.
+DATA go_alv TYPE REF TO cl_salv_table.
+DATA go_column TYPE REF TO cl_salv_column.
+DATA gx_msg TYPE REF TO cx_salv_msg.
+DATA gx_not_found TYPE REF TO cx_salv_not_found.
 
 START-OF-SELECTION.
   gt_flights = VALUE #(
@@ -20,12 +20,12 @@ START-OF-SELECTION.
     ( carrid = 'UA' connid = '0941' cityfrom = 'Frankfurt' cityto = 'San Francisco' seatsocc = 210 )
     ( carrid = 'AF' connid = '0010' cityfrom = 'Paris' cityto = 'New York' seatsocc = 160 ) ).
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = go_alv
         CHANGING
           t_table      = gt_flights ).
-    CATCH zcx_gg_salv_msg INTO gx_msg.
+    CATCH cx_salv_msg INTO gx_msg.
       MESSAGE gx_msg TYPE 'E'.
   ENDTRY.
   go_alv->get_functions( )->set_all( abap_true ).
@@ -43,7 +43,7 @@ START-OF-SELECTION.
       go_column->set_long_text( 'To' ).
       go_column = go_alv->get_columns( )->get_column( 'SEATSOCC' ).
       go_column->set_long_text( 'Occupied' ).
-    CATCH zcx_gg_salv_not_found INTO gx_not_found.
+    CATCH cx_salv_not_found INTO gx_not_found.
       MESSAGE gx_not_found TYPE 'E'.
   ENDTRY.
   go_alv->display( ).

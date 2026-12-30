@@ -15,7 +15,7 @@ CLASS lcl_model DEFINITION.
            END OF ty_item.
 
     DATA mt_item TYPE STANDARD TABLE OF ty_item WITH EMPTY KEY.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
 
     METHODS confirm
       IMPORTING
@@ -23,7 +23,7 @@ CLASS lcl_model DEFINITION.
       RETURNING
         VALUE(result) TYPE abap_bool.
 
-    METHODS on_double_click FOR EVENT double_click OF zcl_gg_gui_alv_grid
+    METHODS on_double_click FOR EVENT double_click OF cl_gui_alv_grid
       IMPORTING e_row.
 ENDCLASS.
 
@@ -54,12 +54,12 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fields TYPE zgg_lvc_t_fcat.
+    DATA lt_fields TYPE lvc_t_fcat.
 
     mt_item = VALUE #( ( name = 'Paper' ) ( name = 'Pencils' ) ( name = 'Ink' ) ).
     lt_fields = VALUE #( ( fieldname = 'NAME' coltext = 'Item' outputlen = 20 )
                          ( fieldname = 'STATE' coltext = 'State' outputlen = 20 ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     SET HANDLER on_double_click FOR mo_grid.
     mo_grid->set_table_for_first_display(
       CHANGING
@@ -99,7 +99,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD rename.
-    DATA lt_fields TYPE STANDARD TABLE OF zgg_sval WITH EMPTY KEY.
+    DATA lt_fields TYPE STANDARD TABLE OF sval WITH EMPTY KEY.
     DATA lv_code TYPE c LENGTH 1.
 
     lt_fields = VALUE #( ( tabname = 'ZITEM' fieldname = 'NAME' fieldtext = 'Name' value = mt_item[ 1 ]-name ) ).
@@ -129,6 +129,6 @@ CLASS lcl_model IMPLEMENTATION.
       mo_grid->refresh_table_display( ).
     ENDIF.
     gv_state = |{ <item>-name }: { <item>-state }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 ENDCLASS.

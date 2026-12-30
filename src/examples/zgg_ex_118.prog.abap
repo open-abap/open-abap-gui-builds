@@ -2,12 +2,12 @@ REPORT zgg_ex_118.
 
 TYPES ty_html_line TYPE c LENGTH 255.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_outer TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_inner TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_editor_top TYPE REF TO zcl_gg_gui_textedit.
-DATA go_editor_left TYPE REF TO zcl_gg_gui_textedit.
-DATA go_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_outer TYPE REF TO cl_gui_splitter_container.
+DATA go_inner TYPE REF TO cl_gui_splitter_container.
+DATA go_editor_top TYPE REF TO cl_gui_textedit.
+DATA go_editor_left TYPE REF TO cl_gui_textedit.
+DATA go_viewer TYPE REF TO cl_gui_html_viewer.
 DATA gt_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
 DATA gv_url TYPE c LENGTH 255.
 DATA gv_ok_code TYPE sy-ucomm.

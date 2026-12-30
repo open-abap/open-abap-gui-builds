@@ -1,14 +1,14 @@
 REPORT zgg_ex_120.
 
-DATA go_dock TYPE REF TO zcl_gg_gui_docking_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
+DATA go_dock TYPE REF TO cl_gui_docking_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_extension TYPE i VALUE 180.
 DATA gv_side TYPE i.
 DATA gv_state TYPE c LENGTH 60.
 
 START-OF-SELECTION.
-  gv_side = zcl_gg_gui_docking_container=>dock_at_left.
+  gv_side = cl_gui_docking_container=>dock_at_left.
   CALL SCREEN 100.
 
 MODULE status_0100 OUTPUT.
@@ -31,7 +31,7 @@ MODULE user_command_0100 INPUT.
       go_dock->set_extension( gv_extension ).
       gv_state = |Dock extension { gv_extension } pixels|.
     WHEN 'DOCK_RIGHT'.
-      go_dock->dock_at( zcl_gg_gui_docking_container=>dock_at_right ).
+      go_dock->dock_at( cl_gui_docking_container=>dock_at_right ).
       gv_state = 'Docked right'.
   ENDCASE.
   CLEAR gv_ok_code.

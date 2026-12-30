@@ -22,16 +22,16 @@ CLASS lcl_model DEFINITION.
            END OF ty_flight.
     TYPES ty_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
-    DATA mo_protocol TYPE REF TO zcl_gg_alv_changed_data_prot.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
+    DATA mo_protocol TYPE REF TO cl_alv_changed_data_protocol.
     DATA mt_flights TYPE ty_flights.
 
     METHODS check_row
       IMPORTING
-        protocol TYPE REF TO zcl_gg_alv_changed_data_prot
-        cell     TYPE zgg_lvc_s_modi.
+        protocol TYPE REF TO cl_alv_changed_data_protocol
+        cell     TYPE lvc_s_modi.
 
-    METHODS on_changed FOR EVENT data_changed OF zcl_gg_gui_alv_grid
+    METHODS on_changed FOR EVENT data_changed OF cl_gui_alv_grid
       IMPORTING er_data_changed.
 ENDCLASS.
 
@@ -70,7 +70,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     mt_flights = VALUE #( ( flight = 'LH 400' seats = 280 booked = 180 free = 100 )
                           ( flight = 'LH 402' seats = 150 booked = 150 free = 0 ) ).
@@ -79,7 +79,7 @@ CLASS lcl_model IMPLEMENTATION.
                            ( fieldname = 'BOOKED' coltext = 'Booked' scrtext_l = 'Booked seats' edit = abap_true outputlen = 8 inttype = 'I' )
                            ( fieldname = 'FREE' coltext = 'Free' outputlen = 8 inttype = 'I' )
                            ( fieldname = 'NOTE' coltext = 'Note' edit = abap_true outputlen = 20 ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     SET HANDLER on_changed FOR mo_grid.
     mo_grid->set_table_for_first_display(
       EXPORTING
@@ -140,7 +140,7 @@ CLASS lcl_model IMPLEMENTATION.
                              i_value     = 'Full' ).
       protocol->modify_style( i_row_id    = cell-row_id
                               i_fieldname = 'NOTE'
-                              i_style     = zcl_gg_gui_alv_grid=>mc_style_disabled ).
+                              i_style     = cl_gui_alv_grid=>mc_style_disabled ).
     ENDIF.
 * The changed rows with their new values.
     ASSIGN protocol->mp_mod_rows->* TO <lt_flights>.

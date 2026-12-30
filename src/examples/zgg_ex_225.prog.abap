@@ -13,7 +13,7 @@ CLASS lcl_tree DEFINITION.
   PUBLIC SECTION.
     METHODS constructor
       IMPORTING
-        excluding TYPE zgg_ui_functions OPTIONAL.
+        excluding TYPE ui_functions OPTIONAL.
     METHODS fill.
     METHODS free.
     METHODS columns
@@ -21,17 +21,17 @@ CLASS lcl_tree DEFINITION.
         VALUE(result) TYPE string.
 
   PRIVATE SECTION.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_tree TYPE REF TO zcl_gg_gui_alv_tree.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_tree TYPE REF TO cl_gui_alv_tree.
     DATA mt_outtab TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 
     METHODS add
       IMPORTING
-        parent        TYPE zgg_lvc_nkey OPTIONAL
-        text          TYPE zgg_lvc_value
+        parent        TYPE lvc_nkey OPTIONAL
+        text          TYPE lvc_value
         flight        TYPE ty_flight OPTIONAL
       RETURNING
-        VALUE(result) TYPE zgg_lvc_nkey.
+        VALUE(result) TYPE lvc_nkey.
 ENDCLASS.
 
 DATA go_tree TYPE REF TO lcl_tree.
@@ -58,9 +58,9 @@ MODULE user_command_0100 INPUT.
     WHEN 'LESS'.
       go_tree->free( ).
       go_tree = NEW #( excluding = VALUE #(
-        ( zcl_gg_gui_alv_tree=>mc_fc_calculate )
-        ( zcl_gg_gui_alv_tree=>mc_fc_print_back_all )
-        ( zcl_gg_gui_alv_tree=>mc_fc_print_prev_all ) ) ).
+        ( cl_gui_alv_tree=>mc_fc_calculate )
+        ( cl_gui_alv_tree=>mc_fc_print_back_all )
+        ( cl_gui_alv_tree=>mc_fc_print_prev_all ) ) ).
       go_tree->fill( ).
       gv_state = 'Without totals'.
   ENDCASE.
@@ -68,9 +68,9 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD constructor.
-    DATA ls_header TYPE zgg_treev_hhdr.
+    DATA ls_header TYPE treev_hhdr.
     DATA ls_variant TYPE disvariant.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     mo_container = NEW #( container_name = 'CC_MAIN' ).
     mo_tree = NEW #( parent         = mo_container
@@ -114,7 +114,7 @@ CLASS lcl_tree IMPLEMENTATION.
     mo_tree->add_node(
       EXPORTING
         i_relat_node_key     = parent
-        i_relationship       = zcl_gg_gui_column_tree=>relat_last_child
+        i_relationship       = cl_gui_column_tree=>relat_last_child
         i_node_text          = text
         is_outtab_line       = flight
       IMPORTING
@@ -128,7 +128,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD columns.
-    DATA lt_columns TYPE STANDARD TABLE OF zgg_lvc_fname WITH DEFAULT KEY.
+    DATA lt_columns TYPE STANDARD TABLE OF lvc_fname WITH DEFAULT KEY.
 
     mo_tree->get_selected_columns( IMPORTING et_sel_columns = lt_columns ).
     LOOP AT lt_columns INTO DATA(lv_column).

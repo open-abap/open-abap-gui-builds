@@ -8,20 +8,20 @@ TYPES: BEGIN OF ty_flight,
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_toolbar FOR EVENT toolbar OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_toolbar FOR EVENT toolbar OF cl_gui_alv_grid
       IMPORTING e_object.
-    CLASS-METHODS on_user_command FOR EVENT user_command OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_user_command FOR EVENT user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
-    CLASS-METHODS on_double_click FOR EVENT double_click OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_double_click FOR EVENT double_click OF cl_gui_alv_grid
       IMPORTING e_row e_column.
-    CLASS-METHODS on_hotspot_click FOR EVENT hotspot_click OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_hotspot_click FOR EVENT hotspot_click OF cl_gui_alv_grid
       IMPORTING e_row_id.
 ENDCLASS.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 
@@ -35,7 +35,7 @@ CLASS lcl_handler IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_user_command.
-    DATA lt_rows TYPE zgg_lvc_t_row.
+    DATA lt_rows TYPE lvc_t_row.
 
     IF e_ucomm = 'DETAILS'.
       go_grid->get_selected_rows( IMPORTING et_index_rows = lt_rows ).

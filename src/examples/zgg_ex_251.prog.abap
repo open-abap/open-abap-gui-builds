@@ -22,8 +22,8 @@ DATA gt_fieldcat TYPE slis_t_fieldcat_alv.
 DATA gs_layout TYPE slis_layout_alv.
 DATA gt_sort TYPE slis_t_sortinfo_alv.
 DATA gt_excluding TYPE slis_t_extab.
-DATA gt_fieldcat_lvc TYPE zgg_lvc_t_fcat.
-DATA gs_layout_lvc TYPE zgg_lvc_s_layo.
+DATA gt_fieldcat_lvc TYPE lvc_t_fcat.
+DATA gs_layout_lvc TYPE lvc_s_layo.
 
 START-OF-SELECTION.
   gt_stock = VALUE #( ( plant = '1000' material = 'Pump' quantity = 12 price = '250.00' )

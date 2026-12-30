@@ -8,8 +8,8 @@ DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_answer TYPE c LENGTH 1.
 DATA gv_returncode TYPE c LENGTH 1.
 DATA gv_choice TYPE sy-tabix.
-DATA gt_fields TYPE STANDARD TABLE OF zgg_sval WITH DEFAULT KEY.
-DATA gs_field TYPE zgg_sval.
+DATA gt_fields TYPE STANDARD TABLE OF sval WITH DEFAULT KEY.
+DATA gs_field TYPE sval.
 DATA gt_connections TYPE STANDARD TABLE OF ty_connection WITH DEFAULT KEY.
 DATA gs_connection TYPE ty_connection.
 DATA gv_result TYPE c LENGTH 60.

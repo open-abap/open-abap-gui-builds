@@ -7,7 +7,7 @@ TYPES: BEGIN OF ty_carrier,
        END OF ty_carrier.
 
 DATA gt_carriers TYPE STANDARD TABLE OF ty_carrier WITH DEFAULT KEY.
-DATA gt_return TYPE STANDARD TABLE OF zgg_ddshretval WITH DEFAULT KEY.
+DATA gt_return TYPE STANDARD TABLE OF ddshretval WITH DEFAULT KEY.
 
 SELECT-OPTIONS s_mul FOR zsflight-carrid NO-EXTENSION.
 PARAMETERS p_req TYPE c LENGTH 20 OBLIGATORY.

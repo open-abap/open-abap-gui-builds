@@ -28,13 +28,13 @@ CLASS lcl_model DEFINITION.
            END OF ty_plan.
 
     DATA mt_plan TYPE STANDARD TABLE OF ty_plan WITH EMPTY KEY.
-    DATA mt_fields TYPE zgg_lvc_t_fcat.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mt_fields TYPE lvc_t_fcat.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
 
     METHODS display
       IMPORTING
         no_keyfix TYPE abap_bool DEFAULT abap_false
-        excluding TYPE zgg_ui_functions OPTIONAL.
+        excluding TYPE ui_functions OPTIONAL.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -98,7 +98,7 @@ CLASS lcl_model IMPLEMENTATION.
       mo_grid->free( ).
       mo_grid->parent->free( ).
     ENDIF.
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_grid->set_table_for_first_display(
       EXPORTING
         is_layout            = VALUE #( no_keyfix = no_keyfix
@@ -120,10 +120,10 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD exclude.
-    display( excluding = VALUE #( ( zcl_gg_gui_alv_grid=>mc_fc_col_invisible )
-                                  ( zcl_gg_gui_alv_grid=>mc_fc_current_variant )
-                                  ( zcl_gg_gui_alv_grid=>mc_fc_fix_columns )
-                                  ( zcl_gg_gui_alv_grid=>mc_fc_unfix_columns ) ) ).
+    display( excluding = VALUE #( ( cl_gui_alv_grid=>mc_fc_col_invisible )
+                                  ( cl_gui_alv_grid=>mc_fc_current_variant )
+                                  ( cl_gui_alv_grid=>mc_fc_fix_columns )
+                                  ( cl_gui_alv_grid=>mc_fc_unfix_columns ) ) ).
     gv_state = 'Without hiding and freezing'.
   ENDMETHOD.
 ENDCLASS.

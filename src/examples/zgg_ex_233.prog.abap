@@ -22,12 +22,12 @@ CLASS lcl_model DEFINITION.
     METHODS keys.
 
   PRIVATE SECTION.
-    DATA mo_model TYPE REF TO zcl_gg_simple_tree_model.
+    DATA mo_model TYPE REF TO cl_simple_tree_model.
 
     METHODS add
       IMPORTING
-        node_key TYPE zgg_tm_nodekey
-        parent   TYPE zgg_tm_nodekey OPTIONAL
+        node_key TYPE tm_nodekey
+        parent   TYPE tm_nodekey OPTIONAL
         text     TYPE string
         stock    TYPE i OPTIONAL.
     METHODS show_open
@@ -78,7 +78,7 @@ ENDCLASS.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_model = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_multiple ).
+    mo_model = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_multiple ).
     add( node_key = 'NORTH'
          text     = 'North' ).
     add( node_key = 'HH'
@@ -102,7 +102,7 @@ CLASS lcl_model IMPLEMENTATION.
          parent   = 'SOUTH'
          text     = 'Munich'
          stock    = 80 ).
-    mo_model->create_tree_control( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_model->create_tree_control( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
   ENDMETHOD.
 
   METHOD add.
@@ -113,13 +113,13 @@ CLASS lcl_model IMPLEMENTATION.
     ENDIF.
     mo_model->add_node( node_key          = node_key
                         relative_node_key = parent
-                        relationship      = zcl_gg_tree_model=>relat_last_child
+                        relationship      = cl_tree_model=>relat_last_child
                         user_object       = lo_plant
                         text              = text ).
   ENDMETHOD.
 
   METHOD walk.
-    DATA lv_key TYPE zgg_tm_nodekey.
+    DATA lv_key TYPE tm_nodekey.
 
     mo_model->node_get_first_child(
       EXPORTING

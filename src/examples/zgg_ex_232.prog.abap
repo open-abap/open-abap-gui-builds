@@ -13,20 +13,20 @@ CLASS lcl_model DEFINITION.
     METHODS wrong.
 
   PRIVATE SECTION.
-    DATA mo_model TYPE REF TO zcl_gg_column_tree_model.
+    DATA mo_model TYPE REF TO cl_column_tree_model.
 
     METHODS add_order
       IMPORTING
-        node_key TYPE zgg_tm_nodekey
-        parent   TYPE zgg_tm_nodekey OPTIONAL
+        node_key TYPE tm_nodekey
+        parent   TYPE tm_nodekey OPTIONAL
         text     TYPE string
         customer TYPE string
         value    TYPE string.
     METHODS on_menu
-      FOR EVENT item_context_menu_request OF zcl_gg_column_tree_model
+      FOR EVENT item_context_menu_request OF cl_column_tree_model
       IMPORTING node_key item_name menu.
     METHODS on_function
-      FOR EVENT item_context_menu_select OF zcl_gg_column_tree_model
+      FOR EVENT item_context_menu_select OF cl_column_tree_model
       IMPORTING node_key item_name fcode.
 ENDCLASS.
 
@@ -65,11 +65,11 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA ls_header TYPE zgg_treemhhdr.
+    DATA ls_header TYPE treemhhdr.
 
     ls_header-heading = 'Order'.
     ls_header-width = 30.
-    mo_model = NEW #( node_selection_mode   = zcl_gg_tree_model=>node_sel_mode_single
+    mo_model = NEW #( node_selection_mode   = cl_tree_model=>node_sel_mode_single
                       item_selection        = 'X'
                       hierarchy_column_name = 'ORDER'
                       hierarchy_header      = ls_header ).
@@ -78,9 +78,9 @@ CLASS lcl_model IMPLEMENTATION.
                           header_text = 'Customer' ).
     mo_model->add_column( name        = 'VALUE'
                           width       = 12
-                          alignment   = zcl_gg_item_tree_model=>align_right
+                          alignment   = cl_item_tree_model=>align_right
                           header_text = 'Value' ).
-    mo_model->set_registered_events( VALUE #( ( eventid = zcl_gg_item_tree_model=>eventid_item_context_menu_req ) ) ).
+    mo_model->set_registered_events( VALUE #( ( eventid = cl_item_tree_model=>eventid_item_context_menu_req ) ) ).
     SET HANDLER on_menu FOR mo_model.
     SET HANDLER on_function FOR mo_model.
     add_order( node_key = 'sales-organisation-1000'
@@ -97,20 +97,20 @@ CLASS lcl_model IMPLEMENTATION.
                text     = '4712'
                customer = 'Institut fuer Umweltforschung'
                value    = '1,900.00' ).
-    mo_model->create_tree_control( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_model->create_tree_control( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_model->expand_root_nodes( ).
   ENDMETHOD.
 
   METHOD add_order.
-    DATA lt_items TYPE zgg_treemcitab.
+    DATA lt_items TYPE treemcitab.
 
-    lt_items = VALUE #( class = zcl_gg_item_tree_model=>item_class_text
+    lt_items = VALUE #( class = cl_item_tree_model=>item_class_text
                         ( item_name = 'ORDER' text = text )
                         ( item_name = 'CUSTOMER' text = customer )
                         ( item_name = 'VALUE' text = value ) ).
     mo_model->add_node( node_key          = node_key
                         relative_node_key = parent
-                        relationship      = zcl_gg_tree_model=>relat_last_child
+                        relationship      = cl_tree_model=>relat_last_child
                         isfolder          = xsdbool( parent IS INITIAL )
                         item_table        = lt_items ).
   ENDMETHOD.
@@ -122,7 +122,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_function.
     gv_state = |{ fcode }: { node_key } { item_name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD insert.
@@ -141,7 +141,7 @@ CLASS lcl_model IMPLEMENTATION.
       RETURN.
     ENDIF.
     mo_model->add_hierarchy_column( 'NOTE' ).
-    mo_model->add_items( VALUE #( class    = zcl_gg_item_tree_model=>item_class_text
+    mo_model->add_items( VALUE #( class    = cl_item_tree_model=>item_class_text
                                   node_key = 'sales-order-0000004711'
                                   ( item_name = 'STATUS' text = 'Open' )
                                   ( item_name = 'NOTE' text = '(rush)' ) ) ).

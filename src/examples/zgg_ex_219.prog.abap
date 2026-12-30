@@ -16,20 +16,20 @@ CLASS lcl_tree DEFINITION.
     CLASS-METHODS execute
       IMPORTING
         fcode TYPE sy-ucomm.
-    CLASS-METHODS on_link_click FOR EVENT link_click OF zcl_gg_salv_events_tree
+    CLASS-METHODS on_link_click FOR EVENT link_click OF cl_salv_events_tree
       IMPORTING columnname node_key.
-    CLASS-METHODS on_double_click FOR EVENT double_click OF zcl_gg_salv_events_tree
+    CLASS-METHODS on_double_click FOR EVENT double_click OF cl_salv_events_tree
       IMPORTING columnname node_key.
-    CLASS-METHODS on_checkbox_change FOR EVENT checkbox_change OF zcl_gg_salv_events_tree
+    CLASS-METHODS on_checkbox_change FOR EVENT checkbox_change OF cl_salv_events_tree
       IMPORTING columnname node_key checked.
-    CLASS-METHODS on_expand_empty_folder FOR EVENT expand_empty_folder OF zcl_gg_salv_events_tree
+    CLASS-METHODS on_expand_empty_folder FOR EVENT expand_empty_folder OF cl_salv_events_tree
       IMPORTING node_key.
 ENDCLASS.
 
 DATA gt_tasks TYPE STANDARD TABLE OF ty_task WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_tree TYPE REF TO zcl_gg_salv_tree.
-DATA gv_design TYPE zgg_salv_de_node_key.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_tree TYPE REF TO cl_salv_tree.
+DATA gv_design TYPE salv_de_node_key.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
 
@@ -53,7 +53,7 @@ CLASS lcl_tree IMPLEMENTATION.
   METHOD create.
     go_container = NEW #( container_name = 'CC_MAIN' ).
     TRY.
-        zcl_gg_salv_tree=>factory(
+        cl_salv_tree=>factory(
           EXPORTING
             r_container = go_container
           IMPORTING
@@ -80,55 +80,55 @@ CLASS lcl_tree IMPLEMENTATION.
 
         fill( ).
         go_tree->display( ).
-      CATCH zcx_gg_salv_error INTO DATA(lx_error).
+      CATCH cx_salv_error INTO DATA(lx_error).
         gv_state = lx_error->get_text( ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD fill.
     DATA ls_task TYPE ty_task.
-    DATA lv_later TYPE zgg_salv_de_node_key.
+    DATA lv_later TYPE salv_de_node_key.
 
     TRY.
         DATA(lo_nodes) = go_tree->get_nodes( ).
         DATA(lo_design) = lo_nodes->add_node( related_node = ''
-                                              relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                              relationship = cl_gui_column_tree=>relat_last_child
                                               text         = 'Design'
                                               folder       = abap_true ).
         gv_design = lo_design->get_key( ).
 
         ls_task = VALUE #( owner = 'Smith' hours = 12 info = 'Details' ).
         DATA(lo_task) = lo_nodes->add_node( related_node = gv_design
-                                            relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                            relationship = cl_gui_column_tree=>relat_last_child
                                             data_row     = ls_task
                                             text         = 'Sketch' ).
-        lo_task->get_hierarchy_item( )->set_type( zif_gg_salv_c_item_type=>checkbox ).
+        lo_task->get_hierarchy_item( )->set_type( if_salv_c_item_type=>checkbox ).
         lo_task->get_hierarchy_item( )->set_editable( abap_true ).
-        lo_task->get_item( 'OWNER' )->set_type( zif_gg_salv_c_item_type=>link ).
-        lo_task->get_item( 'INFO' )->set_type( zif_gg_salv_c_item_type=>button ).
+        lo_task->get_item( 'OWNER' )->set_type( if_salv_c_item_type=>link ).
+        lo_task->get_item( 'INFO' )->set_type( if_salv_c_item_type=>button ).
 
         ls_task = VALUE #( owner = 'Jones' hours = 30 ).
         lo_nodes->add_node( related_node = gv_design
-                            relationship = zcl_gg_gui_column_tree=>relat_last_child
+                            relationship = cl_gui_column_tree=>relat_last_child
                             data_row     = ls_task
                             text         = 'Prototype' ).
 
 * A folder with an expander but without nodes: they are added on request.
         DATA(lo_later) = lo_nodes->add_node( related_node = ''
-                                             relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                             relationship = cl_gui_column_tree=>relat_last_child
                                              text         = 'Build'
                                              folder       = abap_true
                                              expander     = abap_true ).
         lv_later = lo_later->get_key( ).
         gv_state = |{ lines( lo_nodes->get_all_nodes( ) ) } nodes, the last is { lo_nodes->get_node( lv_later )->get_text( ) }|.
         lo_design->expand( ).
-      CATCH zcx_gg_salv_error INTO DATA(lx_error).
+      CATCH cx_salv_error INTO DATA(lx_error).
         gv_state = lx_error->get_text( ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD execute.
-    DATA lt_selected TYPE zgg_salv_t_nodes.
+    DATA lt_selected TYPE salv_t_nodes.
     DATA lv_checked TYPE i.
 
     TRY.
@@ -149,7 +149,7 @@ CLASS lcl_tree IMPLEMENTATION.
           WHEN 'RENAME'.
             DATA(lo_design) = go_tree->get_nodes( )->get_node( gv_design ).
             lo_design->set_text( 'Design phase' ).
-            lo_design->set_row_style( zif_gg_salv_c_tree_style=>emphasized ).
+            lo_design->set_row_style( if_salv_c_tree_style=>emphasized ).
             gv_state = |{ lines( lo_design->get_children( ) ) } tasks in { lo_design->get_text( ) }|.
           WHEN 'EXPAND'.
             go_tree->get_nodes( )->expand_all( ).
@@ -161,7 +161,7 @@ CLASS lcl_tree IMPLEMENTATION.
             go_tree->get_nodes( )->delete_all( ).
             fill( ).
         ENDCASE.
-      CATCH zcx_gg_salv_error INTO DATA(lx_error).
+      CATCH cx_salv_error INTO DATA(lx_error).
         gv_state = lx_error->get_text( ).
     ENDTRY.
   ENDMETHOD.
@@ -169,28 +169,28 @@ CLASS lcl_tree IMPLEMENTATION.
   METHOD on_link_click.
     TRY.
         gv_state = |Link { columnname } of { go_tree->get_nodes( )->get_node( node_key )->get_text( ) }|.
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         gv_state = 'Unknown node'.
     ENDTRY.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_double_click.
     TRY.
         gv_state = |Double click { columnname } of { go_tree->get_nodes( )->get_node( node_key )->get_text( ) }|.
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         gv_state = 'Unknown node'.
     ENDTRY.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_checkbox_change.
     TRY.
         gv_state = |{ go_tree->get_nodes( )->get_node( node_key )->get_text( ) } checked: { checked }|.
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         gv_state = 'Unknown node'.
     ENDTRY.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_expand_empty_folder.
@@ -198,14 +198,14 @@ CLASS lcl_tree IMPLEMENTATION.
     TRY.
         ls_task = VALUE #( owner = 'Miller' hours = 40 ).
         go_tree->get_nodes( )->add_node( related_node = node_key
-                                         relationship = zcl_gg_gui_column_tree=>relat_last_child
+                                         relationship = cl_gui_column_tree=>relat_last_child
                                          data_row     = ls_task
                                          text         = 'Assembly' ).
         go_tree->get_nodes( )->get_node( node_key )->expand( ).
         gv_state = 'Assembly added on request'.
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         gv_state = 'Unknown node'.
     ENDTRY.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

@@ -12,7 +12,7 @@ TYPES: BEGIN OF ty_flight,
 
 CLASS lcl_gui DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_sapevent FOR EVENT sapevent OF zcl_gg_gui_html_viewer
+    CLASS-METHODS on_sapevent FOR EVENT sapevent OF cl_gui_html_viewer
       IMPORTING action getdata postdata.
     CLASS-METHODS render.
   PRIVATE SECTION.
@@ -20,8 +20,8 @@ CLASS lcl_gui DEFINITION.
       IMPORTING iv_html TYPE string.
 ENDCLASS.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_viewer TYPE REF TO cl_gui_html_viewer.
 DATA gt_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
 DATA gt_events TYPE cntl_simple_events.
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
@@ -107,7 +107,7 @@ MODULE status_0100 OUTPUT.
   IF go_container IS INITIAL.
     go_container = NEW #( container_name = 'CC_HTML' ).
     go_viewer = NEW #( parent = go_container ).
-    gt_events = VALUE #( ( eventid    = zcl_gg_gui_html_viewer=>m_id_sapevent
+    gt_events = VALUE #( ( eventid    = cl_gui_html_viewer=>m_id_sapevent
                            appl_event = abap_true ) ).
     go_viewer->set_registered_events( gt_events ).
     SET HANDLER lcl_gui=>on_sapevent FOR go_viewer.
@@ -116,6 +116,6 @@ MODULE status_0100 OUTPUT.
 ENDMODULE.
 
 MODULE user_command_0100 INPUT.
-  zcl_gg_gui_cfw=>dispatch( ).
+  cl_gui_cfw=>dispatch( ).
   CLEAR gv_ok_code.
 ENDMODULE.

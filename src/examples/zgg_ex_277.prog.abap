@@ -130,7 +130,7 @@ FORM end_of_list.
       it_list_commentary = lt_footer.
 ENDFORM.
 
-FORM html_top USING po_document TYPE REF TO zcl_gg_dd_document.
+FORM html_top USING po_document TYPE REF TO cl_dd_document.
   po_document->add_text( text      = 'Orders as a document'
-                         sap_style = zcl_gg_dd_document=>heading ).
+                         sap_style = cl_dd_document=>heading ).
 ENDFORM.

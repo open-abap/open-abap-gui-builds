@@ -13,23 +13,23 @@ CLASS lcl_tree DEFINITION.
     CLASS-METHODS create.
     CLASS-METHODS add
       IMPORTING
-        relative      TYPE zgg_lvc_nkey OPTIONAL
-        relationship  TYPE i DEFAULT zcl_gg_gui_column_tree=>relat_last_child
-        text          TYPE zgg_lvc_value
+        relative      TYPE lvc_nkey OPTIONAL
+        relationship  TYPE i DEFAULT cl_gui_column_tree=>relat_last_child
+        text          TYPE lvc_value
         order         TYPE ty_order OPTIONAL
       RETURNING
-        VALUE(result) TYPE zgg_lvc_nkey.
+        VALUE(result) TYPE lvc_nkey.
     CLASS-METHODS execute
       IMPORTING
         fcode TYPE sy-ucomm.
 ENDCLASS.
 
 DATA gt_outtab TYPE STANDARD TABLE OF ty_order WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_tree TYPE REF TO zcl_gg_gui_alv_tree.
-DATA gv_north TYPE zgg_lvc_nkey.
-DATA gv_south TYPE zgg_lvc_nkey.
-DATA gv_pump TYPE zgg_lvc_nkey.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_tree TYPE REF TO cl_gui_alv_tree.
+DATA gv_north TYPE lvc_nkey.
+DATA gv_south TYPE lvc_nkey.
+DATA gv_pump TYPE lvc_nkey.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
 
@@ -51,8 +51,8 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD create.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
-    DATA ls_header TYPE zgg_treev_hhdr.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
+    DATA ls_header TYPE treev_hhdr.
 
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_tree = NEW #( parent         = go_container
@@ -102,9 +102,9 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD execute.
-    DATA lt_nodes TYPE zgg_lvc_t_nkey.
-    DATA lv_parent TYPE zgg_lvc_nkey.
-    DATA lv_text TYPE zgg_lvc_value.
+    DATA lt_nodes TYPE lvc_t_nkey.
+    DATA lv_parent TYPE lvc_nkey.
+    DATA lv_text TYPE lvc_value.
     DATA ls_order TYPE ty_order.
 
     CASE fcode.
@@ -118,7 +118,7 @@ CLASS lcl_tree IMPLEMENTATION.
       WHEN 'BEFORE'.
         gv_state = 'Order 5 added before order 10'.
         add( relative     = gv_pump
-             relationship = zcl_gg_gui_column_tree=>relat_prev_sibling
+             relationship = cl_gui_column_tree=>relat_prev_sibling
              text         = 'Order 5'
              order        = VALUE #( item = 'Hose' pieces = 4 amount = '12.00' ) ).
       WHEN 'NODE'.

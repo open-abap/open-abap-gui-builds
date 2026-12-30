@@ -19,16 +19,16 @@ CLASS lcl_model DEFINITION.
     METHODS simple.
 
   PRIVATE SECTION.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_columns TYPE REF TO zcl_gg_column_tree_model.
-    DATA mo_list TYPE REF TO zcl_gg_list_tree_model.
-    DATA mo_simple TYPE REF TO zcl_gg_simple_tree_model.
-    DATA mo_drop TYPE REF TO zcl_gg_dragdrop.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_columns TYPE REF TO cl_column_tree_model.
+    DATA mo_list TYPE REF TO cl_list_tree_model.
+    DATA mo_simple TYPE REF TO cl_simple_tree_model.
+    DATA mo_drop TYPE REF TO cl_dragdrop.
 
     METHODS add_flight
       IMPORTING
-        key      TYPE zgg_tm_nodekey
-        parent   TYPE zgg_tm_nodekey OPTIONAL
+        key      TYPE tm_nodekey
+        parent   TYPE tm_nodekey OPTIONAL
         text     TYPE string
         seats    TYPE string OPTIONAL
         expander TYPE abap_bool OPTIONAL.
@@ -39,7 +39,7 @@ CLASS lcl_model DEFINITION.
       IMPORTING
         type  TYPE i
         count TYPE i
-        node  TYPE zgg_tm_nodekey.
+        node  TYPE tm_nodekey.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -90,7 +90,7 @@ ENDMODULE.
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
     mo_container = NEW #( container_name = 'CC_MAIN' ).
-    mo_columns = NEW #( node_selection_mode   = zcl_gg_tree_model=>node_sel_mode_single
+    mo_columns = NEW #( node_selection_mode   = cl_tree_model=>node_sel_mode_single
                         item_selection        = abap_true
                         hierarchy_column_name = 'FLIGHT'
                         hierarchy_header      = VALUE #( heading = 'Flight'
@@ -106,12 +106,12 @@ CLASS lcl_model IMPLEMENTATION.
     add_flight( key      = 'ASIA'
                 text     = 'Flights in Asia'
                 expander = abap_true ).
-    mo_columns->add_style_info( style = zcl_gg_tree_model=>style_emphasized_b
+    mo_columns->add_style_info( style = cl_tree_model=>style_emphasized_b
                                 info  = 'Nearly full' ).
-    mo_columns->add_style_info( style = zcl_gg_tree_model=>style_emphasized_c
+    mo_columns->add_style_info( style = cl_tree_model=>style_emphasized_c
                                 info  = 'Full' ).
     mo_columns->node_set_style( node_key = 'LH400'
-                                style    = zcl_gg_tree_model=>style_emphasized_b ).
+                                style    = cl_tree_model=>style_emphasized_b ).
     mo_columns->create_tree_control( parent = mo_container ).
   ENDMETHOD.
 
@@ -131,10 +131,10 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD add_flight.
     mo_columns->add_node( node_key          = key
                           relative_node_key = parent
-                          relationship      = COND #( WHEN parent IS NOT INITIAL THEN zcl_gg_tree_model=>relat_last_child )
+                          relationship      = COND #( WHEN parent IS NOT INITIAL THEN cl_tree_model=>relat_last_child )
                           isfolder          = xsdbool( parent IS INITIAL )
                           expander          = expander
-                          item_table        = VALUE #( class = zcl_gg_item_tree_model=>item_class_text
+                          item_table        = VALUE #( class = cl_item_tree_model=>item_class_text
                                                        ( item_name = 'FLIGHT' text = text )
                                                        ( item_name = 'SEATS' text = seats ) ) ).
   ENDMETHOD.
@@ -222,8 +222,8 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD show_hits.
     gv_state = SWITCH #( type
-                         WHEN zcl_gg_tree_model=>find_expander_node_hit THEN |{ count } hits, { node } is not loaded|
-                         WHEN zcl_gg_tree_model=>find_match THEN |{ count } hits, all loaded|
+                         WHEN cl_tree_model=>find_expander_node_hit THEN |{ count } hits, { node } is not loaded|
+                         WHEN cl_tree_model=>find_match THEN |{ count } hits, all loaded|
                          ELSE 'No hit' ).
   ENDMETHOD.
 
@@ -252,27 +252,27 @@ CLASS lcl_model IMPLEMENTATION.
     mo_columns->set_folder_show_exp_image( abap_true ).
     mo_columns->set_ctx_menu_select_event_appl( abap_true ).
     mo_columns->set_disable_sel_change_ctx_men( abap_true ).
-    mo_columns->set_registered_events( VALUE #( ( eventid = zcl_gg_item_tree_model=>eventid_item_double_click appl_event = abap_true ) ) ).
+    mo_columns->set_registered_events( VALUE #( ( eventid = cl_item_tree_model=>eventid_item_double_click appl_event = abap_true ) ) ).
     mo_columns->get_registered_events( IMPORTING events = lt_events ).
     DATA(lv_drop) = xsdbool( mo_columns->get_default_drop( ) = mo_drop ).
     gv_state = |{ mo_columns->get_item_selection( ) }{ mo_columns->get_folder_show_exp_image( ) }{ mo_columns->get_ctx_menu_select_event_appl( ) }{ lv_drop } { lines( lt_events ) }|.
   ENDMETHOD.
 
   METHOD clear_info.
-    mo_columns->clear_style_info( zcl_gg_tree_model=>style_emphasized_b ).
+    mo_columns->clear_style_info( cl_tree_model=>style_emphasized_b ).
     mo_columns->clear_all_style_infos( ).
   ENDMETHOD.
 
   METHOD list.
     mo_columns->delete_all_nodes( ).
-    mo_list = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_single
+    mo_list = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_single
                      item_selection      = abap_true
                      with_headers        = abap_true
                      hierarchy_header    = VALUE #( heading = 'Part'
                                                     width   = 20 )
                      list_header         = VALUE #( heading = 'Stock' ) ).
     mo_list->add_node( node_key   = 'ENGINE'
-                       item_table = VALUE #( class = zcl_gg_item_tree_model=>item_class_text
+                       item_table = VALUE #( class = cl_item_tree_model=>item_class_text
                                              ( item_name = '1' text = 'Engine' length = 10 )
                                              ( item_name = '2' text = '17 pieces in Hamburg' length = 9 ) ) ).
     mo_container->free( ).
@@ -303,8 +303,8 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD simple.
     DATA lt_events TYPE cntl_simple_events.
 
-    mo_simple = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_single ).
-    mo_simple->set_registered_events( VALUE #( ( eventid = zcl_gg_simple_tree_model=>eventid_node_double_click ) ) ).
+    mo_simple = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_single ).
+    mo_simple->set_registered_events( VALUE #( ( eventid = cl_simple_tree_model=>eventid_node_double_click ) ) ).
     mo_simple->add_node( node_key = 'A'
                          text     = 'Wing left' ).
     mo_simple->add_node( node_key = 'B'

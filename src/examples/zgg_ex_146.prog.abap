@@ -7,11 +7,11 @@ TYPES: BEGIN OF ty_flight,
        END OF ty_flight.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA go_alv TYPE REF TO zcl_gg_salv_table.
-DATA go_top TYPE REF TO zcl_gg_salv_form_layout_grid.
-DATA go_end TYPE REF TO zcl_gg_salv_form_layout_flow.
-DATA go_label TYPE REF TO zcl_gg_salv_form_label.
-DATA gx_msg TYPE REF TO zcx_gg_salv_msg.
+DATA go_alv TYPE REF TO cl_salv_table.
+DATA go_top TYPE REF TO cl_salv_form_layout_grid.
+DATA go_end TYPE REF TO cl_salv_form_layout_flow.
+DATA go_label TYPE REF TO cl_salv_form_label.
+DATA gx_msg TYPE REF TO cx_salv_msg.
 DATA gv_total TYPE i.
 
 START-OF-SELECTION.
@@ -21,12 +21,12 @@ START-OF-SELECTION.
     ( carrid = 'AF' connid = '0010' seatsocc = 160 ) ).
   gv_total = REDUCE i( INIT n = 0 FOR ls_flight IN gt_flights NEXT n = n + ls_flight-seatsocc ).
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = go_alv
         CHANGING
           t_table      = gt_flights ).
-    CATCH zcx_gg_salv_msg INTO gx_msg.
+    CATCH cx_salv_msg INTO gx_msg.
       MESSAGE gx_msg TYPE 'E'.
   ENDTRY.
 

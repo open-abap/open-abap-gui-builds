@@ -7,9 +7,9 @@ TYPES: BEGIN OF ty_flight,
        END OF ty_flight.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA go_alv TYPE REF TO zcl_gg_salv_table.
-DATA gx_msg TYPE REF TO zcx_gg_salv_msg.
-DATA gx_error TYPE REF TO zcx_gg_salv_error.
+DATA go_alv TYPE REF TO cl_salv_table.
+DATA gx_msg TYPE REF TO cx_salv_msg.
+DATA gx_error TYPE REF TO cx_salv_error.
 
 START-OF-SELECTION.
   gt_flights = VALUE #(
@@ -19,12 +19,12 @@ START-OF-SELECTION.
     ( carrid = 'AF' connid = '0010' seatsocc = 160 )
     ( carrid = 'UA' connid = '0945' seatsocc = 90 ) ).
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = go_alv
         CHANGING
           t_table      = gt_flights ).
-    CATCH zcx_gg_salv_msg INTO gx_msg.
+    CATCH cx_salv_msg INTO gx_msg.
       MESSAGE gx_msg TYPE 'E'.
   ENDTRY.
   go_alv->get_display_settings( )->set_list_header( 'Occupied seats per airline' ).
@@ -36,7 +36,7 @@ START-OF-SELECTION.
                                           option     = 'GE'
                                           low        = '100' ).
       go_alv->get_aggregations( )->add_aggregation( 'SEATSOCC' ).
-    CATCH zcx_gg_salv_error INTO gx_error.
+    CATCH cx_salv_error INTO gx_error.
       MESSAGE gx_error TYPE 'E'.
   ENDTRY.
   go_alv->display( ).

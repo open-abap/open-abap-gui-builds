@@ -2,7 +2,7 @@ REPORT zgg_ex_082.
 
 TABLES sscrfields.
 
-DATA gt_contents TYPE STANDARD TABLE OF zgg_rsparams WITH DEFAULT KEY.
+DATA gt_contents TYPE STANDARD TABLE OF rsparams WITH DEFAULT KEY.
 DATA gt_text TYPE STANDARD TABLE OF varit WITH DEFAULT KEY.
 DATA gs_variant TYPE varid.
 

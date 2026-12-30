@@ -14,8 +14,8 @@ CLASS lcl_model DEFINITION.
     METHODS today.
 
   PRIVATE SECTION.
-    DATA mo_calendar TYPE REF TO zcl_gg_gui_calendar.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
+    DATA mo_calendar TYPE REF TO cl_gui_calendar.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
 
     METHODS create
       IMPORTING
@@ -26,12 +26,12 @@ CLASS lcl_model DEFINITION.
         date_begin TYPE cnca_utc_date
         date_end   TYPE cnca_utc_date.
 
-    METHODS on_selected FOR EVENT date_selected OF zcl_gg_gui_calendar
+    METHODS on_selected FOR EVENT date_selected OF cl_gui_calendar
       IMPORTING date_begin date_end selection_table.
-    METHODS on_info FOR EVENT info_request OF zcl_gg_gui_calendar
+    METHODS on_info FOR EVENT info_request OF cl_gui_calendar
       IMPORTING date_begin date_end.
-    METHODS on_menu FOR EVENT ctxmenu_request OF zcl_gg_gui_calendar.
-    METHODS on_function FOR EVENT ctxmenu_selected OF zcl_gg_gui_calendar
+    METHODS on_menu FOR EVENT ctxmenu_request OF cl_gui_calendar.
+    METHODS on_function FOR EVENT ctxmenu_selected OF cl_gui_calendar
       IMPORTING fcode.
 ENDCLASS.
 
@@ -86,10 +86,10 @@ CLASS lcl_model IMPLEMENTATION.
                          selection_style = style
                          focus_date      = '20260615' ).
     mo_calendar->set_today( '20260617' ).
-    lt_events = VALUE #( ( eventid = zcl_gg_gui_calendar=>m_id_date_selected appl_event = abap_true )
-                         ( eventid = zcl_gg_gui_calendar=>m_id_info_request appl_event = abap_true )
-                         ( eventid = zcl_gg_gui_calendar=>m_id_ctxmenu_request appl_event = abap_true )
-                         ( eventid = zcl_gg_gui_calendar=>m_id_ctxmenu_selected appl_event = abap_true ) ).
+    lt_events = VALUE #( ( eventid = cl_gui_calendar=>m_id_date_selected appl_event = abap_true )
+                         ( eventid = cl_gui_calendar=>m_id_info_request appl_event = abap_true )
+                         ( eventid = cl_gui_calendar=>m_id_ctxmenu_request appl_event = abap_true )
+                         ( eventid = cl_gui_calendar=>m_id_ctxmenu_selected appl_event = abap_true ) ).
     mo_calendar->set_registered_events( lt_events ).
     SET HANDLER on_selected FOR mo_calendar.
     SET HANDLER on_info FOR mo_calendar.
@@ -159,18 +159,18 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_selected.
     gv_state = |{ lines( selection_table ) } selected: { date_begin } - { date_end }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 
   METHOD on_info.
     describe( date_begin = date_begin
               date_end   = date_end ).
     gv_state = |Info for { date_begin } - { date_end }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 
   METHOD on_menu.
-    DATA(lo_menu) = NEW zcl_gg_ctmenu( ).
+    DATA(lo_menu) = NEW cl_ctmenu( ).
     lo_menu->add_function( fcode = 'NEXT_YEAR'
                            text  = 'Go to next year' ).
     mo_calendar->track_context_menu( lo_menu ).
@@ -179,6 +179,6 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD on_function.
     gv_state = |{ fcode } chosen|.
     mo_calendar->go_to_date( '20270615' ).
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 ENDCLASS.

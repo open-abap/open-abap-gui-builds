@@ -2,9 +2,9 @@ REPORT zgg_ex_226.
 
 * The bars of a splitter: the user drags them, and the program reads the sizes
 * back. A bar can be locked or hidden, and the grid can be built anew.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_splitter TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_text TYPE REF TO zcl_gg_gui_textedit.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_splitter TYPE REF TO cl_gui_splitter_container.
+DATA go_text TYPE REF TO cl_gui_textedit.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_fcode TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
@@ -64,18 +64,18 @@ FORM lock_bars.
   DATA lv_result TYPE i.
 
   go_splitter->set_column_sash( EXPORTING id     = 1
-                                          type   = zcl_gg_gui_splitter_container=>type_movable
-                                          value  = zcl_gg_gui_splitter_container=>false
+                                          type   = cl_gui_splitter_container=>type_movable
+                                          value  = cl_gui_splitter_container=>false
                                 IMPORTING result = lv_result ).
   go_splitter->set_row_sash( EXPORTING id     = 1
-                                       type   = zcl_gg_gui_splitter_container=>type_sashvisible
-                                       value  = zcl_gg_gui_splitter_container=>false
+                                       type   = cl_gui_splitter_container=>type_sashvisible
+                                       value  = cl_gui_splitter_container=>false
                              IMPORTING result = lv_result ).
   go_splitter->get_column_sash( EXPORTING id     = 1
-                                          type   = zcl_gg_gui_splitter_container=>type_movable
+                                          type   = cl_gui_splitter_container=>type_movable
                                 IMPORTING result = lv_flag ).
   go_splitter->get_row_sash( EXPORTING id     = 1
-                                       type   = zcl_gg_gui_splitter_container=>type_sashvisible
+                                       type   = cl_gui_splitter_container=>type_sashvisible
                              IMPORTING result = lv_result ).
   gv_state = |Column bar movable: { lv_flag }, row bar visible: { lv_result }|.
 ENDFORM.
@@ -84,7 +84,7 @@ FORM use_pixels.
   DATA lv_mode TYPE i.
   DATA lv_flag TYPE i.
 
-  go_splitter->set_column_mode( zcl_gg_gui_splitter_container=>mode_absolute ).
+  go_splitter->set_column_mode( cl_gui_splitter_container=>mode_absolute ).
   go_splitter->set_column_width( id    = 1
                                  width = 200 ).
   go_splitter->get_column_mode( IMPORTING result = lv_mode ).

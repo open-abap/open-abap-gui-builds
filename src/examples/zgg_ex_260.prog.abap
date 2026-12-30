@@ -12,15 +12,15 @@ CLASS lcl_side DEFINITION.
     METHODS show_summary.
 
   PRIVATE SECTION.
-    DATA mo_dock TYPE REF TO zcl_gg_gui_docking_container.
-    DATA mo_split TYPE REF TO zcl_gg_gui_splitter_container.
-    DATA mo_toolbar TYPE REF TO zcl_gg_gui_toolbar.
-    DATA mo_notes TYPE REF TO zcl_gg_gui_textedit.
-    DATA mo_summary TYPE REF TO zcl_gg_gui_docking_container.
-    DATA mo_text TYPE REF TO zcl_gg_gui_textedit.
+    DATA mo_dock TYPE REF TO cl_gui_docking_container.
+    DATA mo_split TYPE REF TO cl_gui_splitter_container.
+    DATA mo_toolbar TYPE REF TO cl_gui_toolbar.
+    DATA mo_notes TYPE REF TO cl_gui_textedit.
+    DATA mo_summary TYPE REF TO cl_gui_docking_container.
+    DATA mo_text TYPE REF TO cl_gui_textedit.
     DATA mv_count TYPE i.
 
-    METHODS on_function FOR EVENT function_selected OF zcl_gg_gui_toolbar
+    METHODS on_function FOR EVENT function_selected OF cl_gui_toolbar
       IMPORTING fcode.
 ENDCLASS.
 
@@ -33,7 +33,7 @@ CLASS lcl_side IMPLEMENTATION.
     ENDIF.
     mo_dock = NEW #( repid     = sy-repid
                      dynnr     = '1000'
-                     side      = zcl_gg_gui_docking_container=>dock_at_right
+                     side      = cl_gui_docking_container=>dock_at_right
                      extension = 320 ).
     mo_split = NEW #( parent  = mo_dock
                       rows    = 2
@@ -46,7 +46,7 @@ CLASS lcl_side IMPLEMENTATION.
                             icon      = icon_set_sum
                             butn_type = cntb_btype_button
                             text      = 'Count' ).
-    lt_events = VALUE #( ( eventid = zcl_gg_gui_toolbar=>m_id_function_selected ) ).
+    lt_events = VALUE #( ( eventid = cl_gui_toolbar=>m_id_function_selected ) ).
     mo_toolbar->set_registered_events( lt_events ).
     SET HANDLER on_function FOR mo_toolbar.
     mo_notes = NEW #( parent = mo_split->get_container( row    = 2
@@ -63,11 +63,11 @@ CLASS lcl_side IMPLEMENTATION.
   METHOD show_summary.
     mo_summary = NEW #( repid = 'SAPMSSY0'
                         dynnr = '0120'
-                        side  = zcl_gg_gui_docking_container=>dock_at_bottom
+                        side  = cl_gui_docking_container=>dock_at_bottom
                         ratio = 30 ).
     mo_text = NEW #( parent = mo_summary ).
     mo_text->set_textstream( |Summary of { p_city }| ).
-    mo_text->set_readonly_mode( zcl_gg_gui_textedit=>true ).
+    mo_text->set_readonly_mode( cl_gui_textedit=>true ).
   ENDMETHOD.
 ENDCLASS.
 

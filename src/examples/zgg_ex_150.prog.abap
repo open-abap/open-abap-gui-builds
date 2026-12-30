@@ -15,7 +15,7 @@ CLASS lcl_cockpit DEFINITION.
     CLASS-METHODS chart_xml
       RETURNING
         VALUE(rv_xml) TYPE string.
-    CLASS-METHODS on_double_click FOR EVENT double_click OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_double_click FOR EVENT double_click OF cl_gui_alv_grid
       IMPORTING e_row.
 ENDCLASS.
 
@@ -24,11 +24,11 @@ PARAMETERS p_date TYPE d DEFAULT '20260801'.
 
 DATA gt_all TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_splitter TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
-DATA go_chart TYPE REF TO zcl_gg_gui_chart_engine.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_splitter TYPE REF TO cl_gui_splitter_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
+DATA go_chart TYPE REF TO cl_gui_chart_engine.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 

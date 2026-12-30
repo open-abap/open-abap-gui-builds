@@ -15,13 +15,13 @@ CLASS lcl_model DEFINITION.
     METHODS free.
 
   PRIVATE SECTION.
-    DATA mo_rows TYPE REF TO zcl_gg_gui_splitter_container.
-    DATA mo_halves TYPE REF TO zcl_gg_gui_easy_splitter_cont.
-    DATA mo_left TYPE REF TO zcl_gg_gui_textedit.
-    DATA mo_right TYPE REF TO zcl_gg_gui_textedit.
-    DATA mo_window TYPE REF TO zcl_gg_gui_dialogbox_container.
+    DATA mo_rows TYPE REF TO cl_gui_splitter_container.
+    DATA mo_halves TYPE REF TO cl_gui_easy_splitter_container.
+    DATA mo_left TYPE REF TO cl_gui_textedit.
+    DATA mo_right TYPE REF TO cl_gui_textedit.
+    DATA mo_window TYPE REF TO cl_gui_dialogbox_container.
 
-    METHODS on_close FOR EVENT close OF zcl_gg_gui_dialogbox_container
+    METHODS on_close FOR EVENT close OF cl_gui_dialogbox_container
       IMPORTING sender.
 ENDCLASS.
 
@@ -64,18 +64,18 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_rows = NEW #( parent  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    mo_rows = NEW #( parent  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                      rows    = 2
                      columns = 1 ).
     mo_halves = NEW #( parent        = mo_rows->get_container( row    = 1
                                                                column = 1 )
-                       orientation   = zcl_gg_gui_easy_splitter_cont=>orientation_horizontal
+                       orientation   = cl_gui_easy_splitter_container=>orientation_horizontal
                        sash_position = 30 ).
     mo_left = NEW #( parent = mo_halves->top_left_container ).
     mo_left->set_textstream( 'Left' ).
     mo_right = NEW #( parent = mo_halves->bottom_right_container ).
     mo_right->set_textstream( 'Right' ).
-    DATA(lo_note) = NEW zcl_gg_gui_textedit( parent = mo_rows->get_container( row    = 2
+    DATA(lo_note) = NEW cl_gui_textedit( parent = mo_rows->get_container( row    = 2
                                                                           column = 1 ) ).
     lo_note->set_textstream( 'Note' ).
     part( ).
@@ -90,7 +90,7 @@ CLASS lcl_model IMPLEMENTATION.
         id     = 1
       IMPORTING
         result = DATA(lv_height) ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_cfw=>flush( ).
     gv_state = |The first row has { lv_height } pixels|.
   ENDMETHOD.
 
@@ -111,8 +111,8 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD focus.
-    zcl_gg_gui_control=>set_focus( control = mo_right ).
-    zcl_gg_gui_control=>get_focus( IMPORTING control = DATA(lo_focus) ).
+    cl_gui_control=>set_focus( control = mo_right ).
+    cl_gui_control=>get_focus( IMPORTING control = DATA(lo_focus) ).
     gv_state = COND string( WHEN lo_focus = mo_right THEN `The right text has the focus` ELSE `The focus is elsewhere` ).
   ENDMETHOD.
 
@@ -124,7 +124,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_window->set_height( 160 ).
     mo_window->get_width( IMPORTING width = DATA(lv_width) ).
     mo_window->get_height( IMPORTING height = DATA(lv_height) ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_cfw=>flush( ).
     gv_state = |The window measures { lv_width } x { lv_height }|.
   ENDMETHOD.
 
@@ -147,7 +147,7 @@ CLASS lcl_model IMPLEMENTATION.
     sender->free( ).
     CLEAR mo_window.
     gv_state = 'The window is closed'.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 
   METHOD free.

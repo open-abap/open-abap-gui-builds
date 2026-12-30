@@ -24,7 +24,7 @@ CLASS lcl_model DEFINITION.
     METHODS go_to.
 
   PRIVATE SECTION.
-    DATA mo_editor TYPE REF TO zcl_gg_gui_textedit.
+    DATA mo_editor TYPE REF TO cl_gui_textedit.
 
     METHODS range
       RETURNING
@@ -86,7 +86,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_editor = NEW #( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_editor = NEW #( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_editor->set_status_text( 'Stock list' ).
     start_over( ).
   ENDMETHOD.
@@ -118,7 +118,7 @@ CLASS lcl_model IMPLEMENTATION.
 
     mo_editor->get_text_as_r3table(
       EXPORTING
-        only_when_modified = zcl_gg_gui_textedit=>true
+        only_when_modified = cl_gui_textedit=>true
       IMPORTING
         table              = lt_text
         is_modified        = DATA(lv_modified) ).
@@ -177,7 +177,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_editor->find_and_select_text(
       EXPORTING
         search_string   = 'pump'
-        whole_word_mode = zcl_gg_gui_textedit=>true
+        whole_word_mode = cl_gui_textedit=>true
       CHANGING
         string_found    = lv_found ).
     gv_state = |Found { lv_found }: { range( ) }|.
@@ -202,7 +202,7 @@ CLASS lcl_model IMPLEMENTATION.
       EXPORTING
         search_string       = 'Item'
         replace_string      = 'Part'
-        case_sensitive_mode = zcl_gg_gui_textedit=>true
+        case_sensitive_mode = cl_gui_textedit=>true
       CHANGING
         counter             = lv_counter ).
     gv_state = |{ lv_counter } replaced|.
@@ -221,7 +221,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_editor->uncomment_lines( from_line = 1
                                 to_line   = 50 ).
     mo_editor->uncomment_selection( ).
-    mo_editor->set_highlight_comments_mode( zcl_gg_gui_textedit=>false ).
+    mo_editor->set_highlight_comments_mode( cl_gui_textedit=>false ).
     gv_state = 'No comments'.
   ENDMETHOD.
 

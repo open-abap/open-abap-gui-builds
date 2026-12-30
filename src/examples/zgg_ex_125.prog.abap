@@ -2,13 +2,13 @@ REPORT zgg_ex_125.
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_function FOR EVENT function_selected OF zcl_gg_gui_toolbar
+    CLASS-METHODS on_function FOR EVENT function_selected OF cl_gui_toolbar
       IMPORTING fcode.
 ENDCLASS.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_toolbar TYPE REF TO zcl_gg_gui_toolbar.
-DATA go_menu TYPE REF TO zcl_gg_ctmenu.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_toolbar TYPE REF TO cl_gui_toolbar.
+DATA go_menu TYPE REF TO cl_ctmenu.
 DATA gt_events TYPE cntl_simple_events.
 DATA gv_state TYPE c LENGTH 60.
 
@@ -49,7 +49,7 @@ MODULE status_0100 OUTPUT.
                            text  = 'Menu action' ).
     go_toolbar->set_static_ctxmenu( fcode   = 'MENU'
                                     ctxmenu = go_menu ).
-    gt_events = VALUE #( ( eventid    = zcl_gg_gui_toolbar=>m_id_function_selected
+    gt_events = VALUE #( ( eventid    = cl_gui_toolbar=>m_id_function_selected
                            appl_event = abap_true ) ).
     go_toolbar->set_registered_events( gt_events ).
     SET HANDLER lcl_handler=>on_function FOR go_toolbar.
@@ -57,5 +57,5 @@ MODULE status_0100 OUTPUT.
 ENDMODULE.
 
 MODULE user_command_0100 INPUT.
-  zcl_gg_gui_cfw=>dispatch( ).
+  cl_gui_cfw=>dispatch( ).
 ENDMODULE.

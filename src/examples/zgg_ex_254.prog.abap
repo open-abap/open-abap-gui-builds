@@ -15,13 +15,13 @@ CLASS lcl_model DEFINITION.
     METHODS window.
     METHODS close.
 
-    METHODS on_sapevent FOR EVENT sapevent OF zcl_gg_gui_html_viewer
+    METHODS on_sapevent FOR EVENT sapevent OF cl_gui_html_viewer
       IMPORTING action getdata query_table.
 
   PRIVATE SECTION.
     TYPES ty_html_line TYPE c LENGTH 80.
     TYPES ty_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
-    DATA mo_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+    DATA mo_viewer TYPE REF TO cl_gui_html_viewer.
 
     METHODS load
       IMPORTING
@@ -75,10 +75,10 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
     DATA lt_events TYPE cntl_simple_events.
 
-    mo_viewer = NEW #( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
-    mo_viewer->set_ui_flag( zcl_gg_gui_html_viewer=>uiflag_no3dborder + zcl_gg_gui_html_viewer=>uiflag_noiemenu ).
+    mo_viewer = NEW #( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_viewer->set_ui_flag( cl_gui_html_viewer=>uiflag_no3dborder + cl_gui_html_viewer=>uiflag_noiemenu ).
     mo_viewer->enable_sapsso( abap_true ).
-    lt_events = VALUE #( ( eventid = zcl_gg_gui_html_viewer=>m_id_sapevent appl_event = abap_true ) ).
+    lt_events = VALUE #( ( eventid = cl_gui_html_viewer=>m_id_sapevent appl_event = abap_true ) ).
     mo_viewer->set_registered_events( lt_events ).
     SET HANDLER on_sapevent FOR mo_viewer.
     load( url     = 'style.css'
@@ -150,7 +150,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_url TYPE c LENGTH 80.
 
     mo_viewer->get_current_url( IMPORTING url = lv_url ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_cfw=>flush( ).
     gv_state = |At "{ lv_url }"|.
   ENDMETHOD.
 

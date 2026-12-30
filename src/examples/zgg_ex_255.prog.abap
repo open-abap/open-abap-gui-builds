@@ -18,12 +18,12 @@ CLASS lcl_model DEFINITION.
     METHODS print.
 
   PRIVATE SECTION.
-    DATA mo_document TYPE REF TO zcl_gg_dd_document.
-    DATA mo_input TYPE REF TO zcl_gg_dd_input_element.
-    DATA mo_select TYPE REF TO zcl_gg_dd_select_element.
-    DATA mo_button TYPE REF TO zcl_gg_dd_button_element.
-    DATA mo_form TYPE REF TO zcl_gg_dd_form_area.
-    DATA mo_result TYPE REF TO zcl_gg_dd_area.
+    DATA mo_document TYPE REF TO cl_dd_document.
+    DATA mo_input TYPE REF TO cl_dd_input_element.
+    DATA mo_select TYPE REF TO cl_dd_select_element.
+    DATA mo_button TYPE REF TO cl_dd_button_element.
+    DATA mo_form TYPE REF TO cl_dd_form_area.
+    DATA mo_result TYPE REF TO cl_dd_area.
 
     METHODS start
       IMPORTING
@@ -31,15 +31,15 @@ CLASS lcl_model DEFINITION.
 
     METHODS show.
 
-    METHODS on_link FOR EVENT clicked OF zcl_gg_dd_link_element
+    METHODS on_link FOR EVENT clicked OF cl_dd_link_element
       IMPORTING sender.
-    METHODS on_enter FOR EVENT entered OF zcl_gg_dd_input_element
+    METHODS on_enter FOR EVENT entered OF cl_dd_input_element
       IMPORTING sender.
-    METHODS on_help FOR EVENT help_f1 OF zcl_gg_dd_input_element
+    METHODS on_help FOR EVENT help_f1 OF cl_dd_input_element
       IMPORTING sender.
-    METHODS on_select FOR EVENT selected OF zcl_gg_dd_select_element
+    METHODS on_select FOR EVENT selected OF cl_dd_select_element
       IMPORTING sender.
-    METHODS on_button FOR EVENT clicked OF zcl_gg_dd_button_element
+    METHODS on_button FOR EVENT clicked OF cl_dd_button_element
       IMPORTING sender.
 ENDCLASS.
 
@@ -88,7 +88,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_document = NEW #( background_color = zcl_gg_dd_area=>col_background_level2 ).
+    mo_document = NEW #( background_color = cl_dd_area=>col_background_level2 ).
     texts( ).
   ENDMETHOD.
 
@@ -124,15 +124,15 @@ CLASS lcl_model IMPLEMENTATION.
                            fix_lines  = abap_true ).
     mo_document->new_line( ).
     mo_document->add_text( text         = 'Strong'
-                           sap_emphasis = zcl_gg_dd_area=>strong
-                           sap_fontsize = zcl_gg_dd_area=>large ).
+                           sap_emphasis = cl_dd_area=>strong
+                           sap_fontsize = cl_dd_area=>large ).
     mo_document->add_gap( width = 5 ).
     mo_document->add_text( text         = 'Emphasis'
                            sap_emphasis = 'emphasis' ).
     mo_document->add_gap( width_like = 'Gap' ).
     mo_document->add_text( text          = 'Serif'
-                           sap_fontstyle = zcl_gg_dd_area=>serif
-                           sap_color     = zcl_gg_dd_area=>list_negative_int
+                           sap_fontstyle = cl_dd_area=>serif
+                           sap_color     = cl_dd_area=>list_negative_int
                            a11y_tooltip  = 'Another font' ).
     mo_document->new_line( ).
     mo_document->no_linebreak( start = abap_true ).
@@ -141,16 +141,16 @@ CLASS lcl_model IMPLEMENTATION.
     mo_document->add_text_as_heading( text          = 'Section'
                                       heading_level = 2 ).
     mo_document->add_icon( sap_icon         = 'ICON_OKAY'
-                           sap_size         = zcl_gg_dd_area=>large
+                           sap_size         = cl_dd_area=>large
                            alternative_text = 'Done' ).
     show( ).
   ENDMETHOD.
 
   METHOD columns.
-    DATA lo_table TYPE REF TO zcl_gg_dd_table_element.
-    DATA lo_flight TYPE REF TO zcl_gg_dd_area.
-    DATA lo_seats TYPE REF TO zcl_gg_dd_area.
-    DATA lo_note TYPE REF TO zcl_gg_dd_area.
+    DATA lo_table TYPE REF TO cl_dd_table_element.
+    DATA lo_flight TYPE REF TO cl_dd_area.
+    DATA lo_seats TYPE REF TO cl_dd_area.
+    DATA lo_note TYPE REF TO cl_dd_area.
 
     start( 'Table' ).
     mo_document->add_table(
@@ -179,7 +179,7 @@ CLASS lcl_model IMPLEMENTATION.
       IMPORTING
         column  = lo_note ).
     lo_table->set_column_style( col_no    = 1
-                                sap_color = zcl_gg_dd_area=>list_key ).
+                                sap_color = cl_dd_area=>list_key ).
     lo_table->set_column_style( col_no     = 2
                                 sap_align  = 'right'
                                 sap_valign = 'top' ).
@@ -188,7 +188,7 @@ CLASS lcl_model IMPLEMENTATION.
     lo_flight->add_text( text = 'LH 400' ).
     lo_seats->add_text( text = '12' ).
     lo_note->add_text( text = 'Two flights a day' ).
-    lo_table->new_row( sap_color = zcl_gg_dd_area=>list_positive ).
+    lo_table->new_row( sap_color = cl_dd_area=>list_positive ).
     lo_flight->add_text( text = 'LH 402' ).
     lo_seats->add_text( text = '7' ).
     lo_table->new_row( ).
@@ -196,13 +196,13 @@ CLASS lcl_model IMPLEMENTATION.
                             no_of_cols     = 3 ).
     lo_flight->add_text( text = 'No more flights' ).
     lo_table->set_row_style( row_no       = 3
-                             sap_emphasis = zcl_gg_dd_area=>strong ).
+                             sap_emphasis = cl_dd_area=>strong ).
     show( ).
   ENDMETHOD.
 
   METHOD cells.
-    DATA lo_area TYPE REF TO zcl_gg_dd_table_area.
-    DATA lo_link TYPE REF TO zcl_gg_dd_link_element.
+    DATA lo_area TYPE REF TO cl_dd_table_area.
+    DATA lo_link TYPE REF TO cl_dd_link_element.
 
     start( 'Light table' ).
     mo_document->add_table(
@@ -218,7 +218,7 @@ CLASS lcl_model IMPLEMENTATION.
     lo_area->span_rows( col_with_span = 1
                         no_of_rows    = 2 ).
     lo_area->add_text( text      = 'Engine'
-                       sap_color = zcl_gg_dd_area=>list_key_int ).
+                       sap_color = cl_dd_area=>list_key_int ).
     lo_area->add_icon( sap_icon = 'ICON_OKAY' ).
     lo_area->add_link(
       EXPORTING
@@ -230,7 +230,7 @@ CLASS lcl_model IMPLEMENTATION.
     lo_area->new_row( ).
     lo_area->add_text( text = 'Oil' ).
     lo_area->add_text( text = 'Refill' ).
-    lo_area->new_row( sap_color = zcl_gg_dd_area=>list_total ).
+    lo_area->new_row( sap_color = cl_dd_area=>list_total ).
     lo_area->span_columns( col_start_span = 1
                            no_of_cols     = 3 ).
     lo_area->add_text( text = 'All checked' ).
@@ -238,7 +238,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD links.
-    DATA lo_link TYPE REF TO zcl_gg_dd_link_element.
+    DATA lo_link TYPE REF TO cl_dd_link_element.
 
     start( 'Links' ).
     mo_document->add_link(
@@ -346,14 +346,14 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD nowhere.
-    DATA(lo_document) = NEW zcl_gg_dd_document( ).
+    DATA(lo_document) = NEW cl_dd_document( ).
     lo_document->add_text( text = 'Unseen' ).
     lo_document->display_document( EXCEPTIONS html_display_error = 1 ).
     gv_state = |Display ended with { sy-subrc }|.
   ENDMETHOD.
 
   METHOD print.
-    DATA(lo_document) = NEW zcl_gg_dd_document( ).
+    DATA(lo_document) = NEW cl_dd_document( ).
     lo_document->print_document( EXCEPTIONS html_print_error = 1 ).
     gv_state = |Print ended with { sy-subrc }|.
   ENDMETHOD.

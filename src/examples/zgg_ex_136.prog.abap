@@ -9,16 +9,16 @@ TYPES: BEGIN OF ty_flight,
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_data_changed FOR EVENT data_changed OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_data_changed FOR EVENT data_changed OF cl_gui_alv_grid
       IMPORTING er_data_changed.
-    CLASS-METHODS on_data_changed_finished FOR EVENT data_changed_finished OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_data_changed_finished FOR EVENT data_changed_finished OF cl_gui_alv_grid
       IMPORTING e_modified et_good_cells.
 ENDCLASS.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 DATA gv_valid TYPE abap_bool.
@@ -69,7 +69,7 @@ MODULE status_0100 OUTPUT.
       ( fieldname = 'SEATSOCC' coltext = 'Occupied' edit = abap_true outputlen = 8 ) ).
     SET HANDLER lcl_handler=>on_data_changed FOR go_grid.
     SET HANDLER lcl_handler=>on_data_changed_finished FOR go_grid.
-    go_grid->register_edit_event( zcl_gg_gui_alv_grid=>mc_evt_enter ).
+    go_grid->register_edit_event( cl_gui_alv_grid=>mc_evt_enter ).
     go_grid->set_table_for_first_display(
       CHANGING
         it_outtab       = gt_flights

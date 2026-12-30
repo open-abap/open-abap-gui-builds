@@ -97,9 +97,9 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_temp TYPE string.
     DATA lv_separator TYPE c LENGTH 1.
 
-    zcl_gg_gui_frontend_services=>get_temp_directory( CHANGING temp_dir = lv_temp ).
-    zcl_gg_gui_frontend_services=>get_file_separator( CHANGING file_separator = lv_separator ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_frontend_services=>get_temp_directory( CHANGING temp_dir = lv_temp ).
+    cl_gui_frontend_services=>get_file_separator( CHANGING file_separator = lv_separator ).
+    cl_gui_cfw=>flush( ).
     mv_directory = |{ lv_temp }{ lv_separator }flights|.
     mv_file = |{ mv_directory }{ lv_separator }plan.txt|.
     clean_up( ).
@@ -107,27 +107,27 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD clean_up.
 * Files stay on the frontend when a program ends.
-    DATA lt_files TYPE STANDARD TABLE OF zgg_file_info WITH DEFAULT KEY.
+    DATA lt_files TYPE STANDARD TABLE OF file_info WITH DEFAULT KEY.
     DATA lv_count TYPE i.
     DATA lv_rc TYPE i.
 
-    IF zcl_gg_gui_frontend_services=>directory_exist( mv_directory ) = abap_false.
+    IF cl_gui_frontend_services=>directory_exist( mv_directory ) = abap_false.
       RETURN.
     ENDIF.
-    zcl_gg_gui_frontend_services=>directory_list_files(
+    cl_gui_frontend_services=>directory_list_files(
       EXPORTING
         directory  = mv_directory
       CHANGING
         file_table = lt_files
         count      = lv_count ).
     LOOP AT lt_files INTO DATA(ls_file).
-      zcl_gg_gui_frontend_services=>file_delete(
+      cl_gui_frontend_services=>file_delete(
         EXPORTING
           filename = |{ mv_directory }/{ ls_file-filename }|
         CHANGING
           rc       = lv_rc ).
     ENDLOOP.
-    zcl_gg_gui_frontend_services=>directory_delete(
+    cl_gui_frontend_services=>directory_delete(
       EXPORTING
         directory = mv_directory
       CHANGING
@@ -152,21 +152,21 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_current TYPE string.
     DATA lv_rc TYPE i.
 
-    zcl_gg_gui_frontend_services=>get_desktop_directory( CHANGING desktop_directory = lv_desktop ).
-    zcl_gg_gui_frontend_services=>get_sapgui_workdir( CHANGING sapworkdir = lv_work ).
-    zcl_gg_gui_frontend_services=>get_upload_download_path(
+    cl_gui_frontend_services=>get_desktop_directory( CHANGING desktop_directory = lv_desktop ).
+    cl_gui_frontend_services=>get_sapgui_workdir( CHANGING sapworkdir = lv_work ).
+    cl_gui_frontend_services=>get_upload_download_path(
       CHANGING
         upload_path   = lv_upload
         download_path = lv_download ).
-    zcl_gg_gui_frontend_services=>directory_set_current(
+    cl_gui_frontend_services=>directory_set_current(
       EXPORTING
         current_directory = lv_desktop
       CHANGING
         rc                = lv_rc ).
-    zcl_gg_gui_frontend_services=>directory_get_current( CHANGING current_directory = lv_current ).
+    cl_gui_frontend_services=>directory_get_current( CHANGING current_directory = lv_current ).
     gv_state = |{ last_part( lv_desktop ) } { last_part( lv_work ) }|
       && | { xsdbool( lv_upload = lv_work AND lv_download = lv_work ) }{ xsdbool( lv_current = lv_desktop ) }|.
-    zcl_gg_gui_frontend_services=>directory_set_current(
+    cl_gui_frontend_services=>directory_set_current(
       EXPORTING
         current_directory = lv_work
       CHANGING
@@ -177,7 +177,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lt_lines TYPE string_table.
 
     APPEND text TO lt_lines.
-    zcl_gg_gui_frontend_services=>gui_download(
+    cl_gui_frontend_services=>gui_download(
       EXPORTING
         filename = mv_file
         append   = append
@@ -190,7 +190,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD write.
     save( text   = `LH 0400`
           append = abap_false ).
-    gv_state = |Written: { zcl_gg_gui_frontend_services=>file_exist( mv_file ) }|.
+    gv_state = |Written: { cl_gui_frontend_services=>file_exist( mv_file ) }|.
   ENDMETHOD.
 
   METHOD extend.
@@ -200,7 +200,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD copy.
-    zcl_gg_gui_frontend_services=>file_copy(
+    cl_gui_frontend_services=>file_copy(
       EXPORTING
         source             = mv_file
         destination        = |{ mv_directory }/copy.txt|
@@ -214,10 +214,10 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD list.
-    DATA lt_files TYPE STANDARD TABLE OF zgg_file_info WITH DEFAULT KEY.
+    DATA lt_files TYPE STANDARD TABLE OF file_info WITH DEFAULT KEY.
     DATA lv_count TYPE i.
 
-    zcl_gg_gui_frontend_services=>directory_list_files(
+    cl_gui_frontend_services=>directory_list_files(
       EXPORTING
         directory  = mv_directory
         filter     = '*.TXT'
@@ -236,7 +236,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD size.
     DATA lv_size TYPE i.
 
-    zcl_gg_gui_frontend_services=>file_get_size(
+    cl_gui_frontend_services=>file_get_size(
       EXPORTING
         file_name            = mv_file
       IMPORTING
@@ -250,7 +250,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD load.
     DATA lt_lines TYPE string_table.
 
-    zcl_gg_gui_frontend_services=>gui_upload(
+    cl_gui_frontend_services=>gui_upload(
       EXPORTING
         filename = mv_file
       CHANGING
@@ -263,7 +263,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD open.
-    zcl_gg_gui_frontend_services=>execute(
+    cl_gui_frontend_services=>execute(
       EXPORTING
         document       = mv_file
       EXCEPTIONS
@@ -276,7 +276,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD delete.
     DATA lv_rc TYPE i.
 
-    zcl_gg_gui_frontend_services=>file_delete(
+    cl_gui_frontend_services=>file_delete(
       EXPORTING
         filename       = mv_file
       CHANGING
@@ -291,7 +291,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD make.
     DATA lv_rc TYPE i.
 
-    zcl_gg_gui_frontend_services=>directory_create(
+    cl_gui_frontend_services=>directory_create(
       EXPORTING
         directory                = mv_directory
       CHANGING
@@ -307,7 +307,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD drop.
     DATA lv_rc TYPE i.
 
-    zcl_gg_gui_frontend_services=>directory_delete(
+    cl_gui_frontend_services=>directory_delete(
       EXPORTING
         directory               = mv_directory
       CHANGING
@@ -318,7 +318,7 @@ CLASS lcl_model IMPLEMENTATION.
         OTHERS                  = 3 ).
     result( action = `Delete directory`
             subrc  = sy-subrc ).
-    IF zcl_gg_gui_frontend_services=>directory_exist( mv_directory ) = abap_true.
+    IF cl_gui_frontend_services=>directory_exist( mv_directory ) = abap_true.
       gv_state = |{ gv_state }, still there|.
     ENDIF.
   ENDMETHOD.
@@ -326,7 +326,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD browse.
     DATA lv_folder TYPE string.
 
-    zcl_gg_gui_frontend_services=>directory_browse(
+    cl_gui_frontend_services=>directory_browse(
       EXPORTING
         window_title    = 'Folder for the plan'
         initial_folder  = mv_directory
@@ -340,7 +340,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_rc TYPE i.
 
     lt_text = VALUE #( ( 'LH 0400' ) ( 'SK 0901' ) ).
-    zcl_gg_gui_frontend_services=>clipboard_export(
+    cl_gui_frontend_services=>clipboard_export(
       IMPORTING
         data = lt_text
       CHANGING
@@ -353,18 +353,18 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_user TYPE string.
     DATA lv_windows TYPE string.
     DATA lv_system TYPE string.
-    DATA lt_version TYPE zgg_filetable.
+    DATA lt_version TYPE filetable.
     DATA lv_rc TYPE i.
 
 * A browser tells nothing about the computer it runs on.
-    zcl_gg_gui_frontend_services=>get_computer_name( CHANGING computer_name = lv_name ).
-    zcl_gg_gui_frontend_services=>get_user_name( CHANGING user_name = lv_user ).
-    zcl_gg_gui_frontend_services=>get_windows_directory( CHANGING windows_directory = lv_windows ).
-    zcl_gg_gui_frontend_services=>get_system_directory( CHANGING system_directory = lv_system ).
-    zcl_gg_gui_frontend_services=>get_gui_version(
+    cl_gui_frontend_services=>get_computer_name( CHANGING computer_name = lv_name ).
+    cl_gui_frontend_services=>get_user_name( CHANGING user_name = lv_user ).
+    cl_gui_frontend_services=>get_windows_directory( CHANGING windows_directory = lv_windows ).
+    cl_gui_frontend_services=>get_system_directory( CHANGING system_directory = lv_system ).
+    cl_gui_frontend_services=>get_gui_version(
       CHANGING
         version_table = lt_version
         rc            = lv_rc ).
-    gv_state = |Known: "{ lv_name }{ lv_user }{ lv_windows }{ lv_system }{ zcl_gg_gui_frontend_services=>get_ip_address( ) }"|.
+    gv_state = |Known: "{ lv_name }{ lv_user }{ lv_windows }{ lv_system }{ cl_gui_frontend_services=>get_ip_address( ) }"|.
   ENDMETHOD.
 ENDCLASS.

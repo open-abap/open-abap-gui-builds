@@ -14,31 +14,31 @@ CLASS lcl_tree DEFINITION.
 
   PRIVATE SECTION.
     TYPES BEGIN OF ty_node.
-    INCLUDE TYPE zgg_treev_node.
+    INCLUDE TYPE treev_node.
     TYPES text TYPE c LENGTH 40.
     TYPES END OF ty_node.
     TYPES ty_nodes TYPE STANDARD TABLE OF ty_node WITH DEFAULT KEY.
 
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_tree TYPE REF TO zcl_gg_gui_simple_tree.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_tree TYPE REF TO cl_gui_simple_tree.
 
     METHODS add
       IMPORTING
         nodes TYPE ty_nodes.
     METHODS on_key
-      FOR EVENT node_keypress OF zcl_gg_gui_simple_tree
+      FOR EVENT node_keypress OF cl_gui_simple_tree
       IMPORTING node_key key.
     METHODS on_node_menu
-      FOR EVENT node_context_menu_request OF zcl_gg_gui_simple_tree
+      FOR EVENT node_context_menu_request OF cl_gui_simple_tree
       IMPORTING node_key menu.
     METHODS on_node_function
-      FOR EVENT node_context_menu_select OF zcl_gg_gui_simple_tree
+      FOR EVENT node_context_menu_select OF cl_gui_simple_tree
       IMPORTING node_key fcode.
     METHODS on_default_menu
-      FOR EVENT default_context_menu_request OF zcl_gg_gui_simple_tree
+      FOR EVENT default_context_menu_request OF cl_gui_simple_tree
       IMPORTING menu.
     METHODS on_default_function
-      FOR EVENT default_context_menu_select OF zcl_gg_gui_simple_tree
+      FOR EVENT default_context_menu_select OF cl_gui_simple_tree
       IMPORTING fcode.
 ENDCLASS.
 
@@ -81,29 +81,29 @@ CLASS lcl_tree IMPLEMENTATION.
 
     mo_container = NEW #( container_name = 'CC_MAIN' ).
     mo_tree = NEW #( parent              = mo_container
-                     node_selection_mode = zcl_gg_gui_simple_tree=>node_sel_mode_multiple ).
+                     node_selection_mode = cl_gui_simple_tree=>node_sel_mode_multiple ).
     lt_events = VALUE #(
-      ( eventid = zcl_gg_gui_simple_tree=>eventid_node_keypress )
-      ( eventid = zcl_gg_gui_simple_tree=>eventid_node_context_menu_req )
-      ( eventid = zcl_gg_gui_simple_tree=>eventid_def_context_menu_req ) ).
+      ( eventid = cl_gui_simple_tree=>eventid_node_keypress )
+      ( eventid = cl_gui_simple_tree=>eventid_node_context_menu_req )
+      ( eventid = cl_gui_simple_tree=>eventid_def_context_menu_req ) ).
     mo_tree->set_registered_events( lt_events ).
     SET HANDLER on_key FOR mo_tree.
     SET HANDLER on_node_menu FOR mo_tree.
     SET HANDLER on_node_function FOR mo_tree.
     SET HANDLER on_default_menu FOR mo_tree.
     SET HANDLER on_default_function FOR mo_tree.
-    mo_tree->add_key_stroke( zcl_gg_gui_simple_tree=>key_delete ).
-    mo_tree->add_key_stroke( zcl_gg_gui_simple_tree=>key_copy ).
+    mo_tree->add_key_stroke( cl_gui_simple_tree=>key_delete ).
+    mo_tree->add_key_stroke( cl_gui_simple_tree=>key_copy ).
 
 * The rows come in any order of siblings; RELATSHIP decides the place.
     add( VALUE #(
       ( node_key = 'EU' isfolder = 'X' text = 'Europe' )
-      ( node_key = 'PAR' relatkey = 'EU' relatship = zcl_gg_gui_simple_tree=>relat_last_child text = 'Paris' )
-      ( node_key = 'BER' relatkey = 'EU' relatship = zcl_gg_gui_simple_tree=>relat_first_child text = 'Berlin' )
-      ( node_key = 'ROM' relatkey = 'PAR' relatship = zcl_gg_gui_simple_tree=>relat_next_sibling text = 'Rome' )
-      ( node_key = 'CPH' relatkey = 'PAR' relatship = zcl_gg_gui_simple_tree=>relat_prev_sibling text = 'Copenhagen' )
-      ( node_key = 'US' relatkey = 'EU' relatship = zcl_gg_gui_simple_tree=>relat_last_sibling isfolder = 'X' text = 'America' )
-      ( node_key = 'NYC' relatkey = 'US' relatship = zcl_gg_gui_simple_tree=>relat_last_child text = 'New York' ) ) ).
+      ( node_key = 'PAR' relatkey = 'EU' relatship = cl_gui_simple_tree=>relat_last_child text = 'Paris' )
+      ( node_key = 'BER' relatkey = 'EU' relatship = cl_gui_simple_tree=>relat_first_child text = 'Berlin' )
+      ( node_key = 'ROM' relatkey = 'PAR' relatship = cl_gui_simple_tree=>relat_next_sibling text = 'Rome' )
+      ( node_key = 'CPH' relatkey = 'PAR' relatship = cl_gui_simple_tree=>relat_prev_sibling text = 'Copenhagen' )
+      ( node_key = 'US' relatkey = 'EU' relatship = cl_gui_simple_tree=>relat_last_sibling isfolder = 'X' text = 'America' )
+      ( node_key = 'NYC' relatkey = 'US' relatship = cl_gui_simple_tree=>relat_last_child text = 'New York' ) ) ).
     mo_tree->expand_root_nodes( ).
   ENDMETHOD.
 
@@ -128,7 +128,7 @@ CLASS lcl_tree IMPLEMENTATION.
       EXPORTING
         node_key  = 'ROM'
         relatkey  = 'US'
-        relatship = zcl_gg_gui_simple_tree=>relat_first_child
+        relatship = cl_gui_simple_tree=>relat_first_child
       EXCEPTIONS
         OTHERS    = 1 ).
     IF sy-subrc = 0.
@@ -139,7 +139,7 @@ CLASS lcl_tree IMPLEMENTATION.
       EXPORTING
         node_key  = 'EU'
         relatkey  = 'BER'
-        relatship = zcl_gg_gui_simple_tree=>relat_next_sibling
+        relatship = cl_gui_simple_tree=>relat_next_sibling
       EXCEPTIONS
         OTHERS    = 1 ).
     IF sy-subrc <> 0.
@@ -149,7 +149,7 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD change.
     mo_tree->node_set_style( node_key = 'BER'
-                             style    = zcl_gg_gui_simple_tree=>style_emphasized_negative ).
+                             style    = cl_gui_simple_tree=>style_emphasized_negative ).
     mo_tree->node_set_disabled( node_key = 'PAR'
                                 disabled = 'X' ).
     mo_tree->node_set_hidden( node_key = 'CPH'
@@ -160,7 +160,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD read_selection.
-    DATA lt_keys TYPE zgg_treev_nks.
+    DATA lt_keys TYPE treev_nks.
 
     mo_tree->get_selected_nodes( CHANGING node_key_table = lt_keys ).
     gv_state = 'Selected:'.
@@ -187,7 +187,7 @@ CLASS lcl_tree IMPLEMENTATION.
     DO 40 TIMES.
       APPEND VALUE #( node_key  = |N{ sy-index }|
                       relatkey  = 'US'
-                      relatship = zcl_gg_gui_simple_tree=>relat_last_child
+                      relatship = cl_gui_simple_tree=>relat_last_child
                       text      = |Airport { sy-index }| ) TO lt_nodes.
     ENDDO.
     add( lt_nodes ).
@@ -197,8 +197,8 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD delete.
-    DATA lv_top TYPE zgg_tv_nodekey.
-    DATA lt_open TYPE zgg_treev_nks.
+    DATA lv_top TYPE tv_nodekey.
+    DATA lt_open TYPE treev_nks.
 
     mo_tree->get_top_node( IMPORTING node_key = lv_top ).
     mo_tree->get_expanded_nodes( CHANGING node_key_table = lt_open ).
@@ -207,9 +207,9 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_key.
-    gv_state = SWITCH #( key WHEN zcl_gg_gui_simple_tree=>key_delete THEN |Delete on { node_key }|
-                             WHEN zcl_gg_gui_simple_tree=>key_copy THEN |Copy on { node_key }| ).
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    gv_state = SWITCH #( key WHEN cl_gui_simple_tree=>key_delete THEN |Delete on { node_key }|
+                             WHEN cl_gui_simple_tree=>key_copy THEN |Copy on { node_key }| ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_node_menu.
@@ -219,7 +219,7 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD on_node_function.
     gv_state = |{ fcode } for node { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_default_menu.
@@ -229,6 +229,6 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD on_default_function.
     gv_state = |{ fcode } for the tree|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

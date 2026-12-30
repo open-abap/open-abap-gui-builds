@@ -9,8 +9,8 @@ TYPES: BEGIN OF ty_flight,
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 DATA gt_lines TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
-DATA gt_files TYPE zgg_filetable.
-DATA gs_file TYPE zgg_file_table.
+DATA gt_files TYPE filetable.
+DATA gs_file TYPE file_table.
 DATA gv_rc TYPE i.
 DATA gv_action TYPE i.
 DATA gv_filename TYPE string.
@@ -33,7 +33,7 @@ START-OF-SELECTION.
 MODULE user_command_0100 INPUT.
   CASE gv_ok_code.
     WHEN 'DOWNLOAD'.
-      zcl_gg_gui_frontend_services=>file_save_dialog(
+      cl_gui_frontend_services=>file_save_dialog(
         EXPORTING
           window_title      = 'Download flights'
           default_extension = 'txt'
@@ -45,10 +45,10 @@ MODULE user_command_0100 INPUT.
           user_action       = gv_action
         EXCEPTIONS
           OTHERS            = 1 ).
-      IF sy-subrc <> 0 OR gv_action <> zcl_gg_gui_frontend_services=>action_ok.
+      IF sy-subrc <> 0 OR gv_action <> cl_gui_frontend_services=>action_ok.
         gv_state = 'Download cancelled'.
       ELSE.
-        zcl_gg_gui_frontend_services=>gui_download(
+        cl_gui_frontend_services=>gui_download(
           EXPORTING
             filename              = gv_fullpath
             write_field_separator = abap_true
@@ -65,7 +65,7 @@ MODULE user_command_0100 INPUT.
         ENDIF.
       ENDIF.
     WHEN 'UPLOAD'.
-      zcl_gg_gui_frontend_services=>file_open_dialog(
+      cl_gui_frontend_services=>file_open_dialog(
         EXPORTING
           window_title      = 'Upload text file'
           default_extension = 'txt'
@@ -75,13 +75,13 @@ MODULE user_command_0100 INPUT.
           user_action       = gv_action
         EXCEPTIONS
           OTHERS            = 1 ).
-      IF sy-subrc <> 0 OR gv_action <> zcl_gg_gui_frontend_services=>action_ok OR gv_rc <> 1.
+      IF sy-subrc <> 0 OR gv_action <> cl_gui_frontend_services=>action_ok OR gv_rc <> 1.
         gv_state = 'Upload cancelled'.
       ELSE.
         READ TABLE gt_files INTO gs_file INDEX 1.
         gv_filename = gs_file-filename.
         CLEAR gt_lines.
-        zcl_gg_gui_frontend_services=>gui_upload(
+        cl_gui_frontend_services=>gui_upload(
           EXPORTING
             filename   = gv_filename
           IMPORTING
@@ -99,7 +99,7 @@ MODULE user_command_0100 INPUT.
         ENDIF.
       ENDIF.
     WHEN 'OPEN'.
-      zcl_gg_gui_frontend_services=>execute(
+      cl_gui_frontend_services=>execute(
         EXPORTING
           document               = CONV string( gv_document )
         EXCEPTIONS

@@ -34,8 +34,8 @@ CLASS lcl_grid DEFINITION.
 ENDCLASS.
 
 DATA gt_postings TYPE STANDARD TABLE OF ty_posting WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
 
@@ -64,8 +64,8 @@ ENDMODULE.
 
 CLASS lcl_grid IMPLEMENTATION.
   METHOD create.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
-    DATA ls_layout TYPE zgg_lvc_s_layo.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
+    DATA ls_layout TYPE lvc_s_layo.
 
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_grid = NEW #( i_parent = go_container ).
@@ -114,7 +114,7 @@ CLASS lcl_grid IMPLEMENTATION.
     DATA lv_row TYPE i.
     DATA lv_col TYPE i.
     DATA lv_value TYPE c LENGTH 40.
-    DATA ls_column TYPE zgg_lvc_s_col.
+    DATA ls_column TYPE lvc_s_col.
 
     go_grid->get_current_cell(
       IMPORTING
@@ -126,7 +126,7 @@ CLASS lcl_grid IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD column_text.
-    DATA lt_columns TYPE zgg_lvc_t_col.
+    DATA lt_columns TYPE lvc_t_col.
 
     go_grid->get_selected_columns( IMPORTING et_index_columns = lt_columns ).
     result = |{ lines( lt_columns ) } column(s) marked|.

@@ -23,8 +23,8 @@ CLASS lcl_model DEFINITION.
              quantity TYPE i,
            END OF ty_stock.
     DATA mt_stock TYPE STANDARD TABLE OF ty_stock WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mo_functions TYPE REF TO zcl_gg_salv_functions_list.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mo_functions TYPE REF TO cl_salv_functions_list.
 
     METHODS start_over.
 
@@ -80,14 +80,14 @@ CLASS lcl_model IMPLEMENTATION.
       ( plant = '2000' store = 'East' material = 'Pump' quantity = 7 )
       ( plant = '2000' store = 'North' material = 'Bolt' quantity = 900 ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_stock ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     LOOP AT mo_alv->get_columns( )->get( ) INTO DATA(ls_column).
@@ -95,7 +95,7 @@ CLASS lcl_model IMPLEMENTATION.
     ENDLOOP.
     mo_functions = mo_alv->get_functions( ).
     mo_alv->get_layout( )->set_key( VALUE #( report = 'ZGG_EX_242' ) ).
-    mo_alv->get_layout( )->set_save_restriction( zif_gg_salv_c_layout=>restrict_none ).
+    mo_alv->get_layout( )->set_save_restriction( if_salv_c_layout=>restrict_none ).
     mo_alv->display( ).
   ENDMETHOD.
 
@@ -182,7 +182,7 @@ CLASS lcl_model IMPLEMENTATION.
                                         subtotal   = abap_true ).
         mo_alv->get_sorts( )->add_sort( columnname = 'STORE'
                                         subtotal   = abap_true ).
-      CATCH zcx_gg_salv_data_error zcx_gg_salv_not_found zcx_gg_salv_existing.
+      CATCH cx_salv_data_error cx_salv_not_found cx_salv_existing.
         gv_state = 'The levels are there already'.
     ENDTRY.
     totals( ).
@@ -196,13 +196,13 @@ CLASS lcl_model IMPLEMENTATION.
           icon     = 'ICON_ORDER'
           text     = 'Order'
           tooltip  = 'Order material'
-          position = zif_gg_salv_c_function_pos=>right_of_salv_functions ).
-      CATCH zcx_gg_salv_existing zcx_gg_salv_wrong_call.
+          position = if_salv_c_function_position=>right_of_salv_functions ).
+      CATCH cx_salv_existing cx_salv_wrong_call.
         gv_state = 'The function is there already'.
         RETURN.
     ENDTRY.
     lo_function->set_text( 'Reorder' ).
-    lo_function->set_position( zif_gg_salv_c_function_pos=>left_of_salv_functions ).
+    lo_function->set_position( if_salv_c_function_position=>left_of_salv_functions ).
     mo_functions->set_find( ).
     show( `Functions` ).
     DATA(lv_look) = |{ lo_function->get_name( ) } { lo_function->get_icon( ) } at { lo_function->get_position( ) }|.

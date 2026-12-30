@@ -8,18 +8,18 @@ CLASS lcl_toolbar DEFINITION.
     METHODS execute
       IMPORTING
         fcode TYPE sy-ucomm.
-    METHODS on_function FOR EVENT function_selected OF zcl_gg_gui_toolbar
+    METHODS on_function FOR EVENT function_selected OF cl_gui_toolbar
       IMPORTING
         fcode.
-    METHODS on_dropdown FOR EVENT dropdown_clicked OF zcl_gg_gui_toolbar
+    METHODS on_dropdown FOR EVENT dropdown_clicked OF cl_gui_toolbar
       IMPORTING
         fcode
         posx
         posy.
 
   PRIVATE SECTION.
-    DATA mo_toolbar TYPE REF TO zcl_gg_gui_toolbar.
-    DATA mo_print TYPE REF TO zcl_gg_ctmenu.
+    DATA mo_toolbar TYPE REF TO cl_gui_toolbar.
+    DATA mo_print TYPE REF TO cl_ctmenu.
     DATA mv_opened TYPE i.
 
     METHODS add_buttons.
@@ -51,10 +51,10 @@ CLASS lcl_toolbar IMPLEMENTATION.
   METHOD constructor.
     DATA lt_events TYPE cntl_simple_events.
 
-    mo_toolbar = NEW #( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_toolbar = NEW #( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     lt_events = VALUE #(
-      ( eventid = zcl_gg_gui_toolbar=>m_id_function_selected appl_event = abap_true )
-      ( eventid = zcl_gg_gui_toolbar=>m_id_dropdown_clicked ) ).
+      ( eventid = cl_gui_toolbar=>m_id_function_selected appl_event = abap_true )
+      ( eventid = cl_gui_toolbar=>m_id_dropdown_clicked ) ).
     mo_toolbar->set_registered_events( lt_events ).
     SET HANDLER on_function FOR mo_toolbar.
     SET HANDLER on_dropdown FOR mo_toolbar.
@@ -96,9 +96,9 @@ CLASS lcl_toolbar IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD add_group.
-    DATA lt_buttons TYPE zgg_ttb_button.
+    DATA lt_buttons TYPE ttb_button.
 
-    zcl_gg_gui_toolbar=>fill_buttons_data_table(
+    cl_gui_toolbar=>fill_buttons_data_table(
       EXPORTING
         fcode      = 'DAY'
         icon       = space
@@ -107,7 +107,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
         checked    = 'X'
       CHANGING
         data_table = lt_buttons ).
-    zcl_gg_gui_toolbar=>fill_buttons_data_table(
+    cl_gui_toolbar=>fill_buttons_data_table(
       EXPORTING
         fcode      = 'WEEK'
         icon       = space
@@ -115,7 +115,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
         text       = 'Week'
       CHANGING
         data_table = lt_buttons ).
-    zcl_gg_gui_toolbar=>fill_buttons_data_table(
+    cl_gui_toolbar=>fill_buttons_data_table(
       EXPORTING
         fcode      = 'MONTH'
         icon       = space
@@ -127,8 +127,8 @@ CLASS lcl_toolbar IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD create_menus.
-    DATA lt_menus TYPE zgg_ttb_btnmnu.
-    DATA lt_functions TYPE zgg_ui_functions.
+    DATA lt_menus TYPE ttb_btnmnu.
+    DATA lt_functions TYPE ui_functions.
 
     mo_print = NEW #( ).
     mo_print->add_function( fcode = 'PREVIEW'
@@ -140,7 +140,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
                             insert_at_the_top = abap_true ).
     mo_print->set_default_function( 'QUICK' ).
 
-    DATA(lo_send) = NEW zcl_gg_ctmenu( ).
+    DATA(lo_send) = NEW cl_ctmenu( ).
     lo_send->add_function( fcode = 'MAIL'
                            text  = 'By mail' ).
     lo_send->add_function( fcode = 'FAX'
@@ -148,7 +148,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
     APPEND 'FAX' TO lt_functions.
     lo_send->disable_functions( lt_functions ).
 
-    DATA(lo_more) = NEW zcl_gg_ctmenu( ).
+    DATA(lo_more) = NEW cl_ctmenu( ).
     lo_more->add_submenu( menu = lo_send
                           text = 'Send' ).
     lo_more->add_separator( ).
@@ -168,7 +168,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
 
   METHOD on_dropdown.
     mv_opened = mv_opened + 1.
-    DATA(lo_menu) = NEW zcl_gg_ctmenu( ).
+    DATA(lo_menu) = NEW cl_ctmenu( ).
     lo_menu->add_function( fcode = 'DOC1'
                            text  = |Document { mv_opened }| ).
     lo_menu->add_function( fcode = 'DOC2'
@@ -189,7 +189,7 @@ CLASS lcl_toolbar IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD execute.
-    DATA lt_functions TYPE zgg_ui_functions.
+    DATA lt_functions TYPE ui_functions.
 
     CASE fcode.
       WHEN 'LOCK'.

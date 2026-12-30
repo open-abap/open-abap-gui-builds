@@ -25,7 +25,7 @@ CLASS lcl_model DEFINITION.
              boxes    TYPE n LENGTH 4,
            END OF ty_stock.
     DATA mt_stock TYPE STANDARD TABLE OF ty_stock WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
+    DATA mo_alv TYPE REF TO cl_salv_table.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -79,14 +79,14 @@ CLASS lcl_model IMPLEMENTATION.
                         ( plant = 'South' material = 'Bolt' quantity = 900 boxes = 9 )
                         ( plant = 'East' material = 'Pump' quantity = 7 boxes = 1 ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_stock ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     LOOP AT mo_alv->get_columns( )->get( ) INTO DATA(ls_column).
@@ -103,7 +103,7 @@ CLASS lcl_model IMPLEMENTATION.
         DATA(lo_sort) = lo_sorts->add_sort( 'PLANT' ).
         lo_sort->set_subtotal( ).
         lo_sort->set_obligatory( ).
-        lo_sort->set_group( zif_gg_salv_c_sort=>group_with_underline ).
+        lo_sort->set_group( if_salv_c_sort=>group_with_underline ).
         lo_sorts->set_group_active( ).
         lo_sorts->set_compressed_subtotal( 'PLANT' ).
         DATA(lo_totals) = mo_alv->get_aggregations( ).
@@ -112,7 +112,7 @@ CLASS lcl_model IMPLEMENTATION.
         gv_state = |{ lo_sort->get_columnname( ) } group { lo_sort->get_group( ) }| &&
                    |, active { lo_sorts->is_group_active( ) }, obligatory { lo_sort->is_obligatory( ) }| &&
                    |, closed { lo_sort->is_subtotal_compressed( ) } { lo_sorts->get_compressed_subtotal( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'Not possible'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -120,9 +120,9 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD turn_sort.
     TRY.
-        mo_alv->get_sorts( )->get_sort( 'PLANT' )->set_sequence( zif_gg_salv_c_sort=>sort_down ).
+        mo_alv->get_sorts( )->get_sort( 'PLANT' )->set_sequence( if_salv_c_sort=>sort_down ).
         gv_state = 'Sort turned'.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No sort'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -132,7 +132,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_alv->get_sorts( )->remove_sort( 'PLANT' ).
         gv_state = 'Sort removed'.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No sort'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -146,13 +146,13 @@ CLASS lcl_model IMPLEMENTATION.
                                         value      = abap_false ).
         lo_filters->add_filter( columnname = 'BOXES'
                                 low        = '1' ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = |Boxes allowed: "{ lo_filters->is_filter_allowed( 'BOXES' ) }"|.
     ENDTRY.
     TRY.
         lo_filters->add_filter( columnname = 'MATERIAL'
                                 low        = 'Pump' ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'Not possible'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -166,7 +166,7 @@ CLASS lcl_model IMPLEMENTATION.
           lo_selopt->set_high( 'Q' ).
           gv_state = |{ lo_selopt->get_sign( ) }{ lo_selopt->get_option( ) } { lo_selopt->get_low( ) } { lo_selopt->get_high( ) }|.
         ENDLOOP.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No filter'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -176,7 +176,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_alv->get_filters( )->remove_filter( 'MATERIAL' ).
         gv_state = 'Filter removed'.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No filter'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -190,7 +190,7 @@ CLASS lcl_model IMPLEMENTATION.
         lo_totals->add_aggregation( 'QUANTITY' ).
         lo_totals->add_aggregation( 'BOXES' ).
         gv_state = |Numerical { lo_totals->is_numerical_aggregation_on( ) }, boxes { lo_totals->is_aggregation_allowed( 'BOXES' ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'Not possible'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -200,7 +200,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_alv->get_aggregations( )->remove_aggregation( 'BOXES' ).
         gv_state = |Totals left: { lines( mo_alv->get_aggregations( )->get( ) ) }|.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No total'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -209,7 +209,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD appearance.
     DATA(lo_display) = mo_alv->get_display_settings( ).
     lo_display->set_list_header( 'Stock' ).
-    lo_display->set_list_header_size( zcl_gg_salv_display_settings=>c_header_size_small ).
+    lo_display->set_list_header_size( cl_salv_display_settings=>c_header_size_small ).
     lo_display->set_horizontal_lines( abap_false ).
     lo_display->set_vertical_lines( abap_false ).
     lo_display->set_min_linesize( 40 ).

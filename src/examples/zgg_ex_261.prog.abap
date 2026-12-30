@@ -30,9 +30,9 @@ CLASS lcl_model DEFINITION.
     DATA mt_airline TYPE STANDARD TABLE OF ty_airline WITH DEFAULT KEY.
     DATA mt_all TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
     DATA mt_flight TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-    DATA mo_split TYPE REF TO zcl_gg_gui_splitter_container.
-    DATA mo_top TYPE REF TO zcl_gg_gui_alv_grid.
-    DATA mo_bottom TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_split TYPE REF TO cl_gui_splitter_container.
+    DATA mo_top TYPE REF TO cl_gui_alv_grid.
+    DATA mo_bottom TYPE REF TO cl_gui_alv_grid.
     DATA mv_interactive TYPE abap_bool.
     DATA mv_log TYPE string.
 
@@ -42,22 +42,22 @@ CLASS lcl_model DEFINITION.
 
     METHODS catalog
       RETURNING
-        VALUE(result) TYPE zgg_lvc_t_fcat.
+        VALUE(result) TYPE lvc_t_fcat.
 
-    METHODS on_cell FOR EVENT delayed_callback OF zcl_gg_gui_alv_grid.
-    METHODS on_rows FOR EVENT delayed_changed_sel_callback OF zcl_gg_gui_alv_grid.
-    METHODS on_toolbar FOR EVENT toolbar OF zcl_gg_gui_alv_grid
+    METHODS on_cell FOR EVENT delayed_callback OF cl_gui_alv_grid.
+    METHODS on_rows FOR EVENT delayed_changed_sel_callback OF cl_gui_alv_grid.
+    METHODS on_toolbar FOR EVENT toolbar OF cl_gui_alv_grid
       IMPORTING e_object e_interactive.
-    METHODS on_command FOR EVENT user_command OF zcl_gg_gui_alv_grid
+    METHODS on_command FOR EVENT user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
-    METHODS on_changed FOR EVENT data_changed OF zcl_gg_gui_alv_grid
+    METHODS on_changed FOR EVENT data_changed OF cl_gui_alv_grid
       IMPORTING er_data_changed.
 * The events of a grid do not run PAI and PBO; a function code does, and the
 * fields of the screen show their new values.
     METHODS refresh_screen.
 
-    METHODS on_top FOR EVENT print_top_of_list OF zcl_gg_gui_alv_grid.
-    METHODS on_end FOR EVENT print_end_of_list OF zcl_gg_gui_alv_grid.
+    METHODS on_top FOR EVENT print_top_of_list OF cl_gui_alv_grid.
+    METHODS on_end FOR EVENT print_end_of_list OF cl_gui_alv_grid.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -106,7 +106,7 @@ CLASS lcl_model IMPLEMENTATION.
                       ( carrid = 'LH' connid = 400 seats = 280 gate = 'B2' )
                       ( carrid = 'LH' connid = 402 seats = 300 gate = 'B4' )
                       ( carrid = 'SQ' connid = 2 seats = 390 gate = 'C7' ) ).
-    mo_split = NEW #( parent  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    mo_split = NEW #( parent  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                       rows    = 2
                       columns = 1 ).
     mo_top = NEW #( i_parent = mo_split->get_container( row    = 1
@@ -117,8 +117,8 @@ CLASS lcl_model IMPLEMENTATION.
     SET HANDLER on_command FOR mo_top.
     SET HANDLER on_top FOR mo_top.
     SET HANDLER on_end FOR mo_top.
-    mo_top->register_delayed_event( zcl_gg_gui_alv_grid=>mc_evt_delayed_move_curr_cell ).
-    mo_top->register_delayed_event( zcl_gg_gui_alv_grid=>mc_evt_delayed_change_select ).
+    mo_top->register_delayed_event( cl_gui_alv_grid=>mc_evt_delayed_move_curr_cell ).
+    mo_top->register_delayed_event( cl_gui_alv_grid=>mc_evt_delayed_change_select ).
     DATA(lt_catalog) = catalog( ).
     mo_top->set_table_for_first_display(
       EXPORTING
@@ -155,9 +155,9 @@ CLASS lcl_model IMPLEMENTATION.
     mo_bottom = NEW #( i_parent = mo_split->get_container( row    = 2
                                                            column = 1 ) ).
     SET HANDLER on_changed FOR mo_bottom.
-    mo_bottom->register_edit_event( zcl_gg_gui_alv_grid=>mc_evt_modified ).
-    mo_bottom->register_edit_event( zcl_gg_gui_alv_grid=>mc_evt_enter ).
-    DATA(lt_catalog) = VALUE zgg_lvc_t_fcat( ( fieldname = 'CONNID' coltext = 'Flight' outputlen = 6 )
+    mo_bottom->register_edit_event( cl_gui_alv_grid=>mc_evt_modified ).
+    mo_bottom->register_edit_event( cl_gui_alv_grid=>mc_evt_enter ).
+    DATA(lt_catalog) = VALUE lvc_t_fcat( ( fieldname = 'CONNID' coltext = 'Flight' outputlen = 6 )
                                          ( fieldname = 'SEATS' coltext = 'Seats' outputlen = 8 edit = abap_true )
                                          ( fieldname = 'GATE' coltext = 'Gate' outputlen = 6 edit = abap_true ) ).
     mo_bottom->set_table_for_first_display(
@@ -208,7 +208,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD refresh_screen.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 
   METHOD on_top.
@@ -252,7 +252,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD load.
-    DATA(lo_variant) = NEW zcl_gg_alv_variant( it_fieldcatalog = catalog( ) ).
+    DATA(lo_variant) = NEW cl_alv_variant( it_fieldcatalog = catalog( ) ).
     lo_variant->get_variant_info_from_db(
       EXPORTING
         is_variant = VALUE #( report  = 'ZGG_EX_261'
@@ -266,13 +266,13 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD drop.
-    DATA(lv_deleted) = NEW zcl_gg_alv_variant( )->delete_variants( VALUE #( ( report  = 'ZGG_EX_261'
+    DATA(lv_deleted) = NEW cl_alv_variant( )->delete_variants( VALUE #( ( report  = 'ZGG_EX_261'
                                                                           variant = '/CITY' ) ) ).
     gv_state = COND string( WHEN lv_deleted = abap_true THEN `Layout deleted` ELSE `There is no such layout` ).
   ENDMETHOD.
 
   METHOD info.
     mo_top->get_frontend_print( IMPORTING es_print = DATA(ls_print) ).
-    gv_state = |Offline { zcl_gg_gui_alv_grid=>offline( ) }, print settings { COND string( WHEN ls_print IS INITIAL THEN `initial` ELSE `set` ) }|.
+    gv_state = |Offline { cl_gui_alv_grid=>offline( ) }, print settings { COND string( WHEN ls_print IS INITIAL THEN `initial` ELSE `set` ) }|.
   ENDMETHOD.
 ENDCLASS.

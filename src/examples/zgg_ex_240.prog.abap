@@ -32,20 +32,20 @@ CLASS lcl_model DEFINITION.
              currency TYPE c LENGTH 5,
            END OF ty_sale.
     DATA mt_sale TYPE STANDARD TABLE OF ty_sale WITH DEFAULT KEY.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
     DATA mv_own_text TYPE abap_bool.
 
-    METHODS on_subtotal_text FOR EVENT subtotal_text OF zcl_gg_gui_alv_grid
+    METHODS on_subtotal_text FOR EVENT subtotal_text OF cl_gui_alv_grid
       IMPORTING
         es_subtottxt_info
         ep_subtot_line
         e_event_data.
 
-    METHODS on_data_changed FOR EVENT data_changed OF zcl_gg_gui_alv_grid
+    METHODS on_data_changed FOR EVENT data_changed OF cl_gui_alv_grid
       IMPORTING
         er_data_changed.
 
-    METHODS on_before_command FOR EVENT before_user_command OF zcl_gg_gui_alv_grid
+    METHODS on_before_command FOR EVENT before_user_command OF cl_gui_alv_grid
       IMPORTING
         e_ucomm.
 ENDCLASS.
@@ -117,11 +117,11 @@ CLASS lcl_model IMPLEMENTATION.
       ls_sale-amount = sy-index * 100.
       APPEND ls_sale TO mt_sale.
     ENDDO.
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     SET HANDLER on_subtotal_text FOR mo_grid.
     SET HANDLER on_data_changed FOR mo_grid.
     SET HANDLER on_before_command FOR mo_grid.
-    DATA(lt_fieldcat) = VALUE zgg_lvc_t_fcat(
+    DATA(lt_fieldcat) = VALUE lvc_t_fcat(
       ( fieldname = 'REGION' coltext = 'Region' )
       ( fieldname = 'CITY' coltext = 'City' )
       ( fieldname = 'ORDER' coltext = 'Order' key = 'X' )
@@ -179,7 +179,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lr_total TYPE REF TO data.
     DATA lr_regions TYPE REF TO data.
     DATA lr_cities TYPE REF TO data.
-    DATA lt_levels TYPE zgg_lvc_t_grpl.
+    DATA lt_levels TYPE lvc_t_grpl.
     DATA lv_text TYPE string.
     FIELD-SYMBOLS <lt_total> TYPE STANDARD TABLE.
     FIELD-SYMBOLS <ls_total> TYPE ty_sale.
@@ -231,7 +231,7 @@ CLASS lcl_model IMPLEMENTATION.
                            IMPORTING e_exit   = DATA(lv_exit) ).
     mo_grid->get_variant( IMPORTING es_variant = DATA(ls_variant)
                                     e_save     = DATA(lv_save) ).
-    DATA(ls_layout) = zcl_gg_alv_variant=>read_layout( ls_variant ).
+    DATA(ls_layout) = cl_alv_variant=>read_layout( ls_variant ).
     gv_state = |{ ls_layout-variant } saved with { lines( ls_layout-sort ) } sorts, mode { lv_save }, cancelled: '{ lv_exit }'|.
   ENDMETHOD.
 
@@ -290,10 +290,10 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD show.
     DATA lv_text TYPE c LENGTH 20.
-    DATA(ls_fieldcat) = VALUE zgg_lvc_s_fcat( fieldname = 'AMOUNT' decimals_o = '1' ).
+    DATA(ls_fieldcat) = VALUE lvc_s_fcat( fieldname = 'AMOUNT' decimals_o = '1' ).
     DATA(lv_amount) = CONV ty_sale-amount( '-1234.56' ).
 
-    zcl_gg_gui_alv_grid=>cell_display(
+    cl_gui_alv_grid=>cell_display(
       EXPORTING
         is_data     = mt_sale[ 1 ]
         i_int_value = lv_amount

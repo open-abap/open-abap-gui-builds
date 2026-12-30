@@ -2,10 +2,10 @@ REPORT zgg_ex_134.
 
 TYPES ty_html_line TYPE c LENGTH 255.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_splitter TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
-DATA go_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_splitter TYPE REF TO cl_gui_splitter_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
+DATA go_viewer TYPE REF TO cl_gui_html_viewer.
 DATA gt_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
 DATA gv_url TYPE c LENGTH 255.
 DATA gv_text TYPE string VALUE 'Document text'.
@@ -34,7 +34,7 @@ ENDMODULE.
 MODULE user_command_0100 INPUT.
   IF gv_ok_code = 'SHOW'.
     go_editor->get_textstream( IMPORTING text = gv_text ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_cfw=>flush( ).
     PERFORM show_document.
   ENDIF.
   CLEAR gv_ok_code.

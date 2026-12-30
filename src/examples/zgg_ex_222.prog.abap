@@ -12,7 +12,7 @@ TYPES: BEGIN OF ty_task,
          hours    TYPE p LENGTH 6 DECIMALS 1,
          due      TYPE d,
          info     TYPE c LENGTH 8,
-         styles   TYPE zgg_lvc_t_styl,
+         styles   TYPE lvc_t_styl,
        END OF ty_task.
 
 CLASS lcl_grid DEFINITION.
@@ -21,29 +21,29 @@ CLASS lcl_grid DEFINITION.
     CLASS-METHODS execute
       IMPORTING
         fcode TYPE sy-ucomm.
-    CLASS-METHODS on_f4 FOR EVENT onf4 OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_f4 FOR EVENT onf4 OF cl_gui_alv_grid
       IMPORTING e_fieldname es_row_no er_event_data e_display.
-    CLASS-METHODS on_button FOR EVENT button_click OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_button FOR EVENT button_click OF cl_gui_alv_grid
       IMPORTING es_col_id es_row_no.
-    CLASS-METHODS on_changed FOR EVENT data_changed OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_changed FOR EVENT data_changed OF cl_gui_alv_grid
       IMPORTING er_data_changed.
-    CLASS-METHODS on_finished FOR EVENT data_changed_finished OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_finished FOR EVENT data_changed_finished OF cl_gui_alv_grid
       IMPORTING e_modified et_good_cells.
 ENDCLASS.
 
 DATA gt_tasks TYPE STANDARD TABLE OF ty_task WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
 
 START-OF-SELECTION.
   gt_tasks = VALUE #(
     ( title = 'Write concept' priority = 'High' status = 'P' owner = 'SMITH' hours = '12.5' due = '20260901' info = 'Info'
-      styles = VALUE #( ( fieldname = 'INFO' style = zcl_gg_gui_alv_grid=>mc_style_button ) ) )
+      styles = VALUE #( ( fieldname = 'INFO' style = cl_gui_alv_grid=>mc_style_button ) ) )
     ( title = 'Review' priority = 'Low' status = 'N' owner = 'JONES' hours = '3.0' due = '20260915' info = 'Info'
-      styles = VALUE #( ( fieldname = 'INFO' style = zcl_gg_gui_alv_grid=>mc_style_button )
-                        ( fieldname = 'OWNER' style = zcl_gg_gui_alv_grid=>mc_style_disabled ) ) ) ).
+      styles = VALUE #( ( fieldname = 'INFO' style = cl_gui_alv_grid=>mc_style_button )
+                        ( fieldname = 'OWNER' style = cl_gui_alv_grid=>mc_style_disabled ) ) ) ).
   CALL SCREEN 100.
 
 MODULE status_0100 OUTPUT.
@@ -61,8 +61,8 @@ ENDMODULE.
 
 CLASS lcl_grid IMPLEMENTATION.
   METHOD create.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
-    DATA ls_layout TYPE zgg_lvc_s_layo.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
+    DATA ls_layout TYPE lvc_s_layo.
 
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_grid = NEW #( i_parent = go_container ).
@@ -113,7 +113,7 @@ CLASS lcl_grid IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_f4.
-    FIELD-SYMBOLS <lt_modified> TYPE zgg_lvc_t_modi.
+    FIELD-SYMBOLS <lt_modified> TYPE lvc_t_modi.
 
     IF e_display = abap_true OR e_fieldname <> 'OWNER'.
       RETURN.
@@ -129,7 +129,7 @@ CLASS lcl_grid IMPLEMENTATION.
   METHOD on_button.
     READ TABLE gt_tasks INTO DATA(ls_task) INDEX es_row_no-row_id.
     gv_state = |{ es_col_id-fieldname } of { ls_task-title }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_changed.

@@ -21,18 +21,18 @@ CLASS lcl_model DEFINITION.
              gate    TYPE c LENGTH 4,
            END OF ty_flight.
     DATA mt_flight TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-    DATA mo_salv TYPE REF TO zcl_gg_salv_table.
+    DATA mo_salv TYPE REF TO cl_salv_table.
 
     METHODS column
       IMPORTING
-        name          TYPE zgg_lvc_fname
+        name          TYPE lvc_fname
       RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_salv_column_table.
+        VALUE(result) TYPE REF TO cl_salv_column_table.
 
     METHODS download
       IMPORTING
         name TYPE string
-        type TYPE zgg_salv_bs_constant.
+        type TYPE salv_bs_constant.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -71,9 +71,9 @@ CLASS lcl_model IMPLEMENTATION.
     mt_flight = VALUE #( ( carrier = 'SK' city = 'Oslo & Moss' seats = 120 price = '99.50' plane = 'B737' gate = 'B2' )
                          ( carrier = 'LH' city = 'Berlin' seats = 180 price = '150.00' plane = 'A320' gate = 'A1' ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_salv
           CHANGING
@@ -89,7 +89,7 @@ CLASS lcl_model IMPLEMENTATION.
           handle    = 1
           hyperlink = 'https://example.com/carriers' ).
         column( 'CARRIER' )->set_long_text( 'Carrier' ).
-        column( 'CARRIER' )->set_cell_type( zif_gg_salv_c_cell_type=>link ).
+        column( 'CARRIER' )->set_cell_type( if_salv_c_cell_type=>link ).
         column( 'CARRIER' )->set_hyperlink_entry( 1 ).
         column( 'CITY' )->set_long_text( 'City' ).
         column( 'CITY' )->set_specific_group( 'AIRP' ).
@@ -102,7 +102,7 @@ CLASS lcl_model IMPLEMENTATION.
         column( 'GATE' )->set_long_text( 'Gate' ).
         column( 'GATE' )->set_specific_group( 'AIRP' ).
         column( 'GATE' )->set_visible( abap_false ).
-        mo_salv->get_selections( )->set_selection_mode( zif_gg_salv_c_selection_mode=>cell ).
+        mo_salv->get_selections( )->set_selection_mode( if_salv_c_selection_mode=>cell ).
       CATCH cx_root INTO DATA(lx_error).
         gv_state = lx_error->get_text( ).
     ENDTRY.
@@ -112,19 +112,19 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD column.
     TRY.
         result ?= mo_salv->get_columns( )->get_column( name ).
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = |No column { name }|.
     ENDTRY.
   ENDMETHOD.
 
   METHOD workbook.
     download( name = `flights.xlsx`
-              type = zif_gg_salv_bs_xml=>c_type_xlsx ).
+              type = if_salv_bs_xml=>c_type_xlsx ).
   ENDMETHOD.
 
   METHOD excel_xml.
     download( name = `flights.xml`
-              type = zif_gg_salv_bs_xml=>c_type_excel_xml ).
+              type = if_salv_bs_xml=>c_type_excel_xml ).
   ENDMETHOD.
 
   METHOD download.
@@ -133,7 +133,7 @@ CLASS lcl_model IMPLEMENTATION.
 
     DATA(lv_content) = mo_salv->to_xml( xml_type = type ).
     APPEND lv_content TO lt_content.
-    zcl_gg_gui_frontend_services=>gui_download(
+    cl_gui_frontend_services=>gui_download(
       EXPORTING
         filename   = name
         filetype   = 'BIN'
@@ -160,7 +160,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_salv->get_functional_settings( )->get_hyperlinks( )->remove_hyperlink( 1 ).
         gv_state = 'Link removed'.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No such link'.
     ENDTRY.
     mo_salv->refresh( ).

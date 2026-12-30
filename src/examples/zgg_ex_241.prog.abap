@@ -29,10 +29,10 @@ CLASS lcl_model DEFINITION.
              power    TYPE i,
            END OF ty_item.
     DATA mt_item TYPE STANDARD TABLE OF ty_item WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mo_amount TYPE REF TO zcl_gg_salv_column.
-    DATA mo_weight TYPE REF TO zcl_gg_salv_column.
-    DATA mo_text TYPE REF TO zcl_gg_salv_column.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mo_amount TYPE REF TO cl_salv_column.
+    DATA mo_weight TYPE REF TO cl_salv_column.
+    DATA mo_text TYPE REF TO cl_salv_column.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -87,9 +87,9 @@ CLASS lcl_model IMPLEMENTATION.
       ( text = '  Motor' amount = '9876.54' currency = 'JPY' weight = '80.500' unit = 'KG' places = 0 power = 0 )
       ( text = '    Bolt' amount = '-1234.56' currency = 'KWD' weight = '0.125' unit = 'KG' places = 3 power = 1 ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
@@ -97,7 +97,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_text = mo_alv->get_columns( )->get_column( 'TEXT' ).
         mo_amount = mo_alv->get_columns( )->get_column( 'AMOUNT' ).
         mo_weight = mo_alv->get_columns( )->get_column( 'WEIGHT' ).
-      CATCH zcx_gg_salv_msg zcx_gg_salv_not_found.
+      CATCH cx_salv_msg cx_salv_not_found.
         RETURN.
     ENDTRY.
     LOOP AT mo_alv->get_columns( )->get( ) INTO DATA(ls_column).
@@ -115,7 +115,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD currency_column.
     TRY.
         mo_amount->set_currency_column( 'CURRENCY' ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No such column'.
         RETURN.
     ENDTRY.
@@ -126,7 +126,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD total.
     TRY.
         mo_alv->get_aggregations( )->add_aggregation( 'AMOUNT' ).
-      CATCH zcx_gg_salv_data_error zcx_gg_salv_not_found zcx_gg_salv_existing.
+      CATCH cx_salv_data_error cx_salv_not_found cx_salv_existing.
         gv_state = 'No total'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -142,7 +142,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_weight->set_decimals_column( 'PLACES' ).
         gv_state = |Decimals from { mo_weight->get_decimals_column( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No such column'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -158,7 +158,7 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_weight->set_round_column( 'POWER' ).
         gv_state = |Rounded by { mo_weight->get_round_column( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No such column'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -167,7 +167,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD quantity.
     TRY.
         mo_weight->set_quantity_column( 'UNIT' ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No such column'.
         RETURN.
     ENDTRY.
@@ -206,7 +206,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_amount->set_currency_column( space ).
         mo_weight->set_decimals_column( space ).
         mo_weight->set_round_column( space ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'Not cleared'.
         RETURN.
     ENDTRY.

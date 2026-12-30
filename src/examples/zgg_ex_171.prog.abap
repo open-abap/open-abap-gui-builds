@@ -16,8 +16,8 @@ PARAMETERS p_quiet AS CHECKBOX.
 
 DATA gt_log TYPE STANDARD TABLE OF ty_entry WITH DEFAULT KEY.
 DATA gs_entry TYPE ty_entry.
-DATA go_alv TYPE REF TO zcl_gg_salv_table.
-DATA gx_msg TYPE REF TO zcx_gg_salv_msg.
+DATA go_alv TYPE REF TO cl_salv_table.
+DATA gx_msg TYPE REF TO cx_salv_msg.
 DATA gv_text TYPE string.
 
 START-OF-SELECTION.
@@ -27,12 +27,12 @@ START-OF-SELECTION.
     APPEND gs_entry TO gt_log.
   ENDDO.
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = go_alv
         CHANGING
           t_table      = gt_log ).
-    CATCH zcx_gg_salv_msg INTO gx_msg.
+    CATCH cx_salv_msg INTO gx_msg.
       MESSAGE gx_msg TYPE 'E'.
   ENDTRY.
 

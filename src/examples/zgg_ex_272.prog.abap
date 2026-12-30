@@ -18,28 +18,28 @@ CLASS lcl_model DEFINITION.
            END OF ty_part.
 
     DATA mt_part TYPE STANDARD TABLE OF ty_part WITH EMPTY KEY.
-    DATA mo_simple TYPE REF TO zcl_gg_gui_simple_tree.
-    DATA mo_tree TYPE REF TO zcl_gg_gui_alv_tree.
+    DATA mo_simple TYPE REF TO cl_gui_simple_tree.
+    DATA mo_tree TYPE REF TO cl_gui_alv_tree.
 
     METHODS create_simple
       IMPORTING
-        parent TYPE REF TO zcl_gg_gui_container.
+        parent TYPE REF TO cl_gui_container.
 
     METHODS create_tree
       IMPORTING
-        parent TYPE REF TO zcl_gg_gui_container.
+        parent TYPE REF TO cl_gui_container.
 
     METHODS add_part
       IMPORTING
-        parent        TYPE zgg_lvc_nkey OPTIONAL
-        text          TYPE zgg_lvc_value
+        parent        TYPE lvc_nkey OPTIONAL
+        text          TYPE lvc_value
         part          TYPE ty_part OPTIONAL
         checkbox      TYPE abap_bool DEFAULT abap_false
         chosen        TYPE abap_bool DEFAULT abap_false
       RETURNING
-        VALUE(result) TYPE zgg_lvc_nkey.
+        VALUE(result) TYPE lvc_nkey.
 
-    METHODS on_tool FOR EVENT function_selected OF zcl_gg_gui_toolbar
+    METHODS on_tool FOR EVENT function_selected OF cl_gui_toolbar
       IMPORTING fcode.
 ENDCLASS.
 
@@ -76,7 +76,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA(lo_split) = NEW zcl_gg_gui_splitter_container( parent  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    DATA(lo_split) = NEW cl_gui_splitter_container( parent  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                                                     rows    = 1
                                                     columns = 2 ).
     create_simple( lo_split->get_container( row    = 1
@@ -86,26 +86,26 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD create_simple.
-    TYPES ty_nodes TYPE STANDARD TABLE OF zgg_mtreesnode WITH EMPTY KEY.
+    TYPES ty_nodes TYPE STANDARD TABLE OF mtreesnode WITH EMPTY KEY.
 
     mo_simple = NEW #( parent              = parent
-                       node_selection_mode = zcl_gg_gui_simple_tree=>node_sel_mode_single ).
+                       node_selection_mode = cl_gui_simple_tree=>node_sel_mode_single ).
     mo_simple->set_screen_update( abap_false ).
     mo_simple->add_nodes(
       table_structure_name = 'MTREESNODE'
       node_table           = VALUE ty_nodes(
         ( node_key = 'EU' isfolder = 'X' text = 'Europe' )
-        ( node_key = 'PAR' relatkey = 'EU' relatship = zcl_gg_gui_simple_tree=>relat_last_child text = 'Paris' )
+        ( node_key = 'PAR' relatkey = 'EU' relatship = cl_gui_simple_tree=>relat_last_child text = 'Paris' )
         ( node_key = 'US' isfolder = 'X' text = 'America' )
-        ( node_key = 'NYC' relatkey = 'US' relatship = zcl_gg_gui_simple_tree=>relat_last_child text = 'New York' ) ) ).
+        ( node_key = 'NYC' relatkey = 'US' relatship = cl_gui_simple_tree=>relat_last_child text = 'New York' ) ) ).
     mo_simple->set_screen_update( abap_true ).
   ENDMETHOD.
 
   METHOD create_tree.
-    DATA lt_fields TYPE zgg_lvc_t_fcat.
+    DATA lt_fields TYPE lvc_t_fcat.
 
     mo_tree = NEW #( parent              = parent
-                     node_selection_mode = zcl_gg_gui_column_tree=>node_sel_mode_single
+                     node_selection_mode = cl_gui_column_tree=>node_sel_mode_single
                      item_selection      = abap_true
                      no_html_header      = abap_true ).
     lt_fields = VALUE #( ( fieldname = 'PART' coltext = 'Part' outputlen = 10 )
@@ -115,7 +115,7 @@ CLASS lcl_model IMPLEMENTATION.
                                         i_ref_field = 'MATNR' ).
     mo_tree->set_table_for_first_display(
       EXPORTING
-        is_hierarchy_header = VALUE zgg_treev_hhdr( heading = 'Structure'
+        is_hierarchy_header = VALUE treev_hhdr( heading = 'Structure'
                                                 width   = 25 )
       CHANGING
         it_outtab           = mt_part
@@ -135,18 +135,18 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD add_part.
-    DATA lt_items TYPE zgg_lvc_t_layi.
+    DATA lt_items TYPE lvc_t_layi.
 
     IF checkbox = abap_true.
       APPEND VALUE #( fieldname = 'READY'
-                      class     = zcl_gg_gui_column_tree=>item_class_checkbox
+                      class     = cl_gui_column_tree=>item_class_checkbox
                       editable  = abap_true
                       chosen    = chosen ) TO lt_items.
     ENDIF.
     mo_tree->add_node(
       EXPORTING
         i_relat_node_key = parent
-        i_relationship   = zcl_gg_gui_column_tree=>relat_last_child
+        i_relationship   = cl_gui_column_tree=>relat_last_child
         i_node_text      = text
         is_outtab_line   = part
         it_item_layout   = lt_items
@@ -189,8 +189,8 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD checked.
-    DATA lt_items TYPE zgg_lvc_t_chit.
-    DATA lv_text TYPE zgg_lvc_value.
+    DATA lt_items TYPE lvc_t_chit.
+    DATA lv_text TYPE lvc_value.
 
     CLEAR gv_state.
     mo_tree->get_checked_items( IMPORTING et_checked_items = lt_items ).
@@ -218,6 +218,6 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_tool.
     gv_state = |{ fcode } pressed|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 ENDCLASS.

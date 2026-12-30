@@ -7,7 +7,7 @@ TYPES: BEGIN OF ty_event,
        END OF ty_event.
 
 DATA gt_events TYPE STANDARD TABLE OF ty_event WITH DEFAULT KEY.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA ok_code TYPE sy-ucomm.
 
 START-OF-SELECTION.
@@ -17,7 +17,7 @@ START-OF-SELECTION.
   CALL SCREEN 0100.
 
 MODULE status_0100 OUTPUT.
-  DATA lt_fcat TYPE zgg_lvc_t_fcat.
+  DATA lt_fcat TYPE lvc_t_fcat.
 
   SET PF-STATUS 'STATUS162'.
   SET TITLEBAR 'TITLE162'.
@@ -26,7 +26,7 @@ MODULE status_0100 OUTPUT.
       ( fieldname = 'EVENT'     coltext = 'Event'     inttype = 'C' )
       ( fieldname = 'OBJECT'    coltext = 'Object'    inttype = 'C' )
       ( fieldname = 'PAUSED_BY' coltext = 'Paused by' inttype = 'C' ) ).
-    go_grid = NEW #( i_parent = zcl_gg_gui_container=>default_screen ).
+    go_grid = NEW #( i_parent = cl_gui_container=>default_screen ).
     go_grid->set_table_for_first_display(
       CHANGING
         it_outtab       = gt_events

@@ -11,18 +11,18 @@ CLASS lcl_page DEFINITION.
     CLASS-METHODS show_html.
     CLASS-METHODS show_xml.
     CLASS-METHODS on_link
-      FOR EVENT sapevent OF zcl_gg_abap_browser
+      FOR EVENT sapevent OF cl_abap_browser
       IMPORTING
         action.
     CLASS-METHODS on_closed
-      FOR EVENT closed OF zcl_gg_abap_browser.
+      FOR EVENT closed OF cl_abap_browser.
 ENDCLASS.
 
 CLASS lcl_page IMPLEMENTATION.
   METHOD show_html.
     SET HANDLER on_link.
     SET HANDLER on_closed.
-    zcl_gg_abap_browser=>show_html(
+    cl_abap_browser=>show_html(
       html_string = `<html><body><h1>Order 4711</h1><p>Released</p><a href="SAPEVENT:BLOCK">Block it</a></body></html>`
       title       = 'Order overview'
       size        = CONV #( p_size ) ).
@@ -30,14 +30,14 @@ CLASS lcl_page IMPLEMENTATION.
 
   METHOD show_xml.
     SET HANDLER on_closed.
-    zcl_gg_abap_browser=>show_xml(
+    cl_abap_browser=>show_xml(
       xml_string = `<order id="4711"><status>open</status></order>`
       title      = 'Order as XML'
       size       = CONV #( p_size ) ).
   ENDMETHOD.
 
   METHOD on_link.
-    zcl_gg_abap_browser=>show_html(
+    cl_abap_browser=>show_html(
       html_string = |<html><body><h1>Order 4711</h1><p>Blocked by { action }</p></body></html>|
       title       = 'Order blocked' ).
   ENDMETHOD.

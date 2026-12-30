@@ -14,7 +14,7 @@ CLASS lcl_model DEFINITION.
   PRIVATE SECTION.
     TYPES ty_line TYPE c LENGTH 80.
     TYPES ty_lines TYPE STANDARD TABLE OF ty_line WITH EMPTY KEY.
-    DATA mo_editor TYPE REF TO zcl_gg_gui_textedit.
+    DATA mo_editor TYPE REF TO cl_gui_textedit.
 
     METHODS marked
       RETURNING
@@ -54,7 +54,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_editor = NEW #( parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_editor = NEW #( parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_editor->set_textstream( |first line\nsecond line\nthird line| ).
     mo_editor->select_lines( from_line = 2
                              to_line   = 2 ).
@@ -63,7 +63,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD marked.
     mo_editor->get_selected_text_as_stream( IMPORTING selected_text = result ).
-    zcl_gg_gui_cfw=>flush( ).
+    cl_gui_cfw=>flush( ).
   ENDMETHOD.
 
   METHOD copy_text.
@@ -71,7 +71,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_rc TYPE i.
 
     lt_lines = marked( ).
-    zcl_gg_gui_frontend_services=>clipboard_export(
+    cl_gui_frontend_services=>clipboard_export(
       IMPORTING
         data = lt_lines
       CHANGING
@@ -83,7 +83,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lt_lines TYPE ty_lines.
     DATA lv_length TYPE i.
 
-    zcl_gg_gui_frontend_services=>clipboard_import(
+    cl_gui_frontend_services=>clipboard_import(
       IMPORTING
         data   = lt_lines
         length = lv_length ).
@@ -115,22 +115,22 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_encoding TYPE abap_encoding.
     DATA lv_rc TYPE i.
 
-    DATA(lv_platform) = zcl_gg_gui_frontend_services=>get_platform( ).
-    zcl_gg_gui_frontend_services=>get_drive_type(
+    DATA(lv_platform) = cl_gui_frontend_services=>get_platform( ).
+    cl_gui_frontend_services=>get_drive_type(
       EXPORTING
         drive      = 'C:'
       CHANGING
         drive_type = lv_type ).
-    zcl_gg_gui_frontend_services=>get_sapgui_directory( CHANGING sapgui_directory = lv_directory ).
-    zcl_gg_gui_frontend_services=>registry_get_value(
+    cl_gui_frontend_services=>get_sapgui_directory( CHANGING sapgui_directory = lv_directory ).
+    cl_gui_frontend_services=>registry_get_value(
       EXPORTING
-        root      = zcl_gg_gui_frontend_services=>hkey_current_user
+        root      = cl_gui_frontend_services=>hkey_current_user
         key       = 'Software'
         value     = 'Version'
       IMPORTING
         reg_value = lv_value ).
-    zcl_gg_gui_frontend_services=>get_gui_properties( CHANGING stream = lv_properties ).
-    zcl_gg_gui_frontend_services=>get_saplogon_encoding(
+    cl_gui_frontend_services=>get_gui_properties( CHANGING stream = lv_properties ).
+    cl_gui_frontend_services=>get_saplogon_encoding(
       CHANGING
         file_encoding = lv_encoding
         rc            = lv_rc ).
@@ -140,7 +140,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD progress.
     DO 3 TIMES.
-      zcl_gg_progress_indicator=>progress_indicate(
+      cl_progress_indicator=>progress_indicate(
         i_text               = |Step { sy-index } of 3|
         i_processed          = sy-index
         i_total              = 3

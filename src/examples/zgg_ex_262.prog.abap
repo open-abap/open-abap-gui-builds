@@ -20,10 +20,10 @@ CLASS lcl_orders DEFINITION.
 
   PRIVATE SECTION.
     DATA mt_orders TYPE STANDARD TABLE OF ty_order WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
+    DATA mo_alv TYPE REF TO cl_salv_table.
 
     METHODS on_function
-      FOR EVENT added_function OF zcl_gg_salv_events_table
+      FOR EVENT added_function OF cl_salv_events_table
       IMPORTING e_salv_function.
     METHODS set_status
       IMPORTING
@@ -40,12 +40,12 @@ CLASS lcl_orders IMPLEMENTATION.
 
   METHOD show.
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_orders ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     IF iv_status = 'SHORT'.
@@ -59,7 +59,7 @@ CLASS lcl_orders IMPLEMENTATION.
         pfstatus      = iv_status
         set_functions = mo_alv->c_functions_all ).
     ENDIF.
-    mo_alv->get_selections( )->set_selection_mode( zif_gg_salv_c_selection_mode=>row_column ).
+    mo_alv->get_selections( )->set_selection_mode( if_salv_c_selection_mode=>row_column ).
     SET HANDLER on_function FOR mo_alv->get_event( ).
     mo_alv->display( ).
   ENDMETHOD.

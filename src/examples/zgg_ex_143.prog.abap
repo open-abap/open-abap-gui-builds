@@ -13,10 +13,10 @@ ENDCLASS.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 DATA gt_outtab TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA gs_header TYPE zgg_treev_hhdr.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_tree TYPE REF TO zcl_gg_gui_alv_tree.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA gs_header TYPE treev_hhdr.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_tree TYPE REF TO cl_gui_alv_tree.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 
@@ -31,7 +31,7 @@ MODULE status_0100 OUTPUT.
   IF go_container IS INITIAL.
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_tree = NEW #( parent              = go_container
-                     node_selection_mode = zcl_gg_gui_column_tree=>node_sel_mode_single
+                     node_selection_mode = cl_gui_column_tree=>node_sel_mode_single
                      item_selection      = abap_false
                      no_html_header      = abap_true ).
     gt_fieldcat = VALUE #(
@@ -58,11 +58,11 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD add_nodes.
-    DATA lv_carrier_key TYPE zgg_lvc_nkey.
-    DATA lv_flight_key TYPE zgg_lvc_nkey.
-    DATA lt_carrier_keys TYPE zgg_lvc_t_nkey.
+    DATA lv_carrier_key TYPE lvc_nkey.
+    DATA lv_flight_key TYPE lvc_nkey.
+    DATA lt_carrier_keys TYPE lvc_t_nkey.
     DATA lv_carrid TYPE c LENGTH 3.
-    DATA lv_text TYPE zgg_lvc_value.
+    DATA lv_text TYPE lvc_value.
 
     LOOP AT gt_flights INTO DATA(ls_flight).
       IF ls_flight-carrid <> lv_carrid.
@@ -71,7 +71,7 @@ CLASS lcl_tree IMPLEMENTATION.
         go_tree->add_node(
           EXPORTING
             i_relat_node_key = space
-            i_relationship   = zcl_gg_gui_column_tree=>relat_last_child
+            i_relationship   = cl_gui_column_tree=>relat_last_child
             i_node_text      = lv_text
           IMPORTING
             e_new_node_key   = lv_carrier_key ).
@@ -80,7 +80,7 @@ CLASS lcl_tree IMPLEMENTATION.
       go_tree->add_node(
         EXPORTING
           i_relat_node_key = lv_carrier_key
-          i_relationship   = zcl_gg_gui_column_tree=>relat_last_child
+          i_relationship   = cl_gui_column_tree=>relat_last_child
           i_node_text      = |{ ls_flight-carrid } { ls_flight-connid }|
           is_outtab_line   = ls_flight
         IMPORTING

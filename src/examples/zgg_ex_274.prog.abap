@@ -17,18 +17,18 @@ CLASS lcl_model DEFINITION.
            END OF ty_row.
 
     DATA mt_row TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
-    DATA mo_document TYPE REF TO zcl_gg_dd_document.
-    DATA mo_left TYPE REF TO zcl_gg_gui_container.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_document TYPE REF TO cl_dd_document.
+    DATA mo_left TYPE REF TO cl_gui_container.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
     DATA mv_log TYPE string.
 
     METHODS show.
 
-    METHODS on_before FOR EVENT before_user_command OF zcl_gg_gui_alv_grid
+    METHODS on_before FOR EVENT before_user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
-    METHODS on_command FOR EVENT user_command OF zcl_gg_gui_alv_grid
+    METHODS on_command FOR EVENT user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
-    METHODS on_after FOR EVENT after_user_command OF zcl_gg_gui_alv_grid
+    METHODS on_after FOR EVENT after_user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
 ENDCLASS.
 
@@ -65,9 +65,9 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fields TYPE zgg_lvc_t_fcat.
+    DATA lt_fields TYPE lvc_t_fcat.
 
-    DATA(lo_split) = NEW zcl_gg_gui_splitter_container( parent  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    DATA(lo_split) = NEW cl_gui_splitter_container( parent  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                                                     rows    = 1
                                                     columns = 2 ).
     mo_left = lo_split->get_container( row    = 1
@@ -141,15 +141,15 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD page.
-    zcl_gg_abap_browser=>show_html( html_string = `<html><body><p>Page of the program</p></body></html>`
+    cl_abap_browser=>show_html( html_string = `<html><body><p>Page of the program</p></body></html>`
                                 title       = 'Help page'
                                 modal       = abap_false
-                                size        = zcl_gg_abap_browser=>small ).
+                                size        = cl_abap_browser=>small ).
     gv_state = 'The page is open'.
   ENDMETHOD.
 
   METHOD close.
-    zcl_gg_abap_browser=>close_browser( ).
+    cl_abap_browser=>close_browser( ).
     gv_state = 'The page is closed'.
   ENDMETHOD.
 ENDCLASS.

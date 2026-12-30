@@ -12,29 +12,29 @@ CLASS lcl_model DEFINITION.
     METHODS copy.
 
   PRIVATE SECTION.
-    DATA mo_model TYPE REF TO zcl_gg_list_tree_model.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
+    DATA mo_model TYPE REF TO cl_list_tree_model.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
 
     METHODS new_model
       RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_list_tree_model.
+        VALUE(result) TYPE REF TO cl_list_tree_model.
     METHODS note
       IMPORTING
         text TYPE string.
     METHODS on_check
-      FOR EVENT checkbox_change OF zcl_gg_list_tree_model
+      FOR EVENT checkbox_change OF cl_list_tree_model
       IMPORTING node_key item_name checked.
     METHODS on_link
-      FOR EVENT link_click OF zcl_gg_list_tree_model
+      FOR EVENT link_click OF cl_list_tree_model
       IMPORTING node_key item_name.
     METHODS on_button
-      FOR EVENT button_click OF zcl_gg_list_tree_model
+      FOR EVENT button_click OF cl_list_tree_model
       IMPORTING node_key item_name.
     METHODS on_double_click
-      FOR EVENT item_double_click OF zcl_gg_list_tree_model
+      FOR EVENT item_double_click OF cl_list_tree_model
       IMPORTING node_key item_name.
     METHODS on_header
-      FOR EVENT header_click OF zcl_gg_list_tree_model
+      FOR EVENT header_click OF cl_list_tree_model
       IMPORTING header_name.
 ENDCLASS.
 
@@ -76,37 +76,37 @@ CLASS lcl_model IMPLEMENTATION.
                         isfolder   = 'X'
                         last_hitem = '1'
                         item_table = VALUE #( ( item_name = '1'
-                                                class     = zcl_gg_item_tree_model=>item_class_text
+                                                class     = cl_item_tree_model=>item_class_text
                                                 text      = 'Open tasks' ) ) ).
     mo_model->add_nodes( VALUE #( relatkey   = 'TASKS'
-                                  relatship  = zcl_gg_tree_model=>relat_last_child
+                                  relatship  = cl_tree_model=>relat_last_child
                                   last_hitem = '1'
                                   ( node_key = 'T1' )
                                   ( node_key = 'T2' ) ) ).
-    mo_model->add_items( VALUE #( class = zcl_gg_item_tree_model=>item_class_text
+    mo_model->add_items( VALUE #( class = cl_item_tree_model=>item_class_text
                                   ( node_key  = 'T1'
                                     item_name = '1'
                                     text      = 'Check delivery' )
                                   ( node_key  = 'T2'
                                     item_name = '1'
                                     text      = 'Approve order' )
-                                  class = zcl_gg_item_tree_model=>item_class_checkbox
+                                  class = cl_item_tree_model=>item_class_checkbox
                                   ( node_key  = 'T1'
                                     item_name = 'DONE'
                                     editable  = 'X'
                                     text      = 'Done' )
-                                  class = zcl_gg_item_tree_model=>item_class_link
+                                  class = cl_item_tree_model=>item_class_link
                                   ( node_key  = 'T1'
                                     item_name = 'DOC'
                                     text      = 'Delivery 4711' )
-                                  class = zcl_gg_item_tree_model=>item_class_button
+                                  class = cl_item_tree_model=>item_class_button
                                   ( node_key  = 'T2'
                                     item_name = 'GO'
                                     text      = 'Approve' )
-                                  class = zcl_gg_item_tree_model=>item_class_text
+                                  class = cl_item_tree_model=>item_class_text
                                   ( node_key  = 'T2'
                                     item_name = 'AMOUNT'
-                                    alignment = zcl_gg_item_tree_model=>align_right
+                                    alignment = cl_item_tree_model=>align_right
                                     length    = 12
                                     text      = '1,250.00' ) ) ).
     mo_container = NEW #( container_name = 'CC_MAIN' ).
@@ -115,22 +115,22 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD new_model.
-    DATA ls_hierarchy TYPE zgg_treemhhdr.
-    DATA ls_list TYPE zgg_treemlhdr.
+    DATA ls_hierarchy TYPE treemhhdr.
+    DATA ls_list TYPE treemlhdr.
 
     ls_hierarchy-heading = 'Task'.
     ls_hierarchy-width = 30.
     ls_list-heading = 'Details'.
-    result = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_single
+    result = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_single
                     item_selection      = 'X'
                     with_headers        = 'X'
                     hierarchy_header    = ls_hierarchy
                     list_header         = ls_list ).
-    result->set_registered_events( VALUE #( ( eventid = zcl_gg_item_tree_model=>eventid_checkbox_change )
-                                            ( eventid = zcl_gg_item_tree_model=>eventid_link_click )
-                                            ( eventid = zcl_gg_item_tree_model=>eventid_button_click )
-                                            ( eventid = zcl_gg_item_tree_model=>eventid_item_double_click )
-                                            ( eventid = zcl_gg_item_tree_model=>eventid_header_click ) ) ).
+    result->set_registered_events( VALUE #( ( eventid = cl_item_tree_model=>eventid_checkbox_change )
+                                            ( eventid = cl_item_tree_model=>eventid_link_click )
+                                            ( eventid = cl_item_tree_model=>eventid_button_click )
+                                            ( eventid = cl_item_tree_model=>eventid_item_double_click )
+                                            ( eventid = cl_item_tree_model=>eventid_header_click ) ) ).
     SET HANDLER on_check FOR result.
     SET HANDLER on_link FOR result.
     SET HANDLER on_button FOR result.
@@ -140,7 +140,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD note.
     gv_state = text.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_check.
@@ -177,7 +177,7 @@ CLASS lcl_model IMPLEMENTATION.
                                        item_name = 'AMOUNT'
                                        text      = '900.00'
                                        u_text    = 'X'
-                                       font      = zcl_gg_item_tree_model=>item_font_fixed
+                                       font      = cl_item_tree_model=>item_font_fixed
                                        u_font    = 'X' ) ) ).
     mo_model->item_set_chosen(
       EXPORTING

@@ -19,21 +19,21 @@ CLASS lcl_model DEFINITION.
            END OF ty_order.
 
     DATA mt_order TYPE STANDARD TABLE OF ty_order WITH EMPTY KEY.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
     DATA mv_mode TYPE string.
 
     METHODS load
       IMPORTING
-        status TYPE zgg_cua_status
-        menu   TYPE REF TO zcl_gg_ctmenu.
+        status TYPE cua_status
+        menu   TYPE REF TO cl_ctmenu.
 
     METHODS fill_merged
       IMPORTING
-        menu TYPE REF TO zcl_gg_ctmenu.
+        menu TYPE REF TO cl_ctmenu.
 
-    METHODS on_context FOR EVENT context_menu_request OF zcl_gg_gui_alv_grid
+    METHODS on_context FOR EVENT context_menu_request OF cl_gui_alv_grid
       IMPORTING e_object.
-    METHODS on_command FOR EVENT user_command OF zcl_gg_gui_alv_grid
+    METHODS on_command FOR EVENT user_command OF cl_gui_alv_grid
       IMPORTING e_ucomm.
 ENDCLASS.
 
@@ -70,7 +70,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fields TYPE zgg_lvc_t_fcat.
+    DATA lt_fields TYPE lvc_t_fcat.
 
     mt_order = VALUE #( ( order = '000010' name = 'Northwind' amount = 300 )
                         ( order = '000020' name = 'Contoso' amount = 100 )
@@ -78,7 +78,7 @@ CLASS lcl_model IMPLEMENTATION.
     lt_fields = VALUE #( ( fieldname = 'ORDER' coltext = 'Order' key = 'X' outputlen = 10 )
                          ( fieldname = 'NAME' coltext = 'Customer' outputlen = 20 )
                          ( fieldname = 'AMOUNT' coltext = 'Amount' outputlen = 12 ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     SET HANDLER on_context FOR mo_grid.
     SET HANDLER on_command FOR mo_grid.
     mo_grid->set_table_for_first_display(
@@ -114,10 +114,10 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD load.
-    DATA lt_disabled TYPE zgg_ui_functions.
+    DATA lt_disabled TYPE ui_functions.
 
     APPEND 'CANCEL' TO lt_disabled.
-    zcl_gg_ctmenu=>load_gui_status(
+    cl_ctmenu=>load_gui_status(
       EXPORTING
         program    = sy-repid
         status     = status
@@ -131,9 +131,9 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD fill_merged.
-    DATA lt_functions TYPE zgg_ui_functions.
+    DATA lt_functions TYPE ui_functions.
 
-    DATA(lo_more) = NEW zcl_gg_ctmenu( ).
+    DATA(lo_more) = NEW cl_ctmenu( ).
     lo_more->add_function( fcode  = 'NOTE'
                            text   = 'Write note'
                            hidden = abap_true ).
@@ -180,6 +180,6 @@ CLASS lcl_model IMPLEMENTATION.
     mo_grid->get_current_cell( IMPORTING e_row = DATA(lv_row) ).
     READ TABLE mt_order INTO DATA(ls_order) INDEX lv_row.
     gv_state = |{ e_ucomm } for { ls_order-name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'REFRESH' ).
+    cl_gui_cfw=>set_new_ok_code( 'REFRESH' ).
   ENDMETHOD.
 ENDCLASS.

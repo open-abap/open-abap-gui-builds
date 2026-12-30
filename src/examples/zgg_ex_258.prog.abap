@@ -16,7 +16,7 @@ CLASS lcl_model DEFINITION.
              seats   TYPE i,
              note    TYPE c LENGTH 10,
            END OF ty_flight.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
     DATA mt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
 ENDCLASS.
 
@@ -47,7 +47,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     mt_flights = VALUE #( ( airline = 'LH' flight = '0400' city = 'New York John F. Kennedy' seats = 280 note = 'Direct' )
                           ( airline = 'AZ' flight = '0555' city = 'Frankfurt' seats = 120 note = 'Daily' ) ).
@@ -56,7 +56,7 @@ CLASS lcl_model IMPLEMENTATION.
                            ( fieldname = 'CITY' coltext = 'City' outputlen = 25 )
                            ( fieldname = 'NOTE' coltext = 'Note' outputlen = 10 no_out = abap_true )
                            ( fieldname = 'SEATS' coltext = 'Seats' outputlen = 10 inttype = 'I' ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_grid->set_table_for_first_display(
       EXPORTING
         is_layout       = VALUE #( no_toolbar = abap_true )
@@ -66,7 +66,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD columns.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     CLEAR gv_state.
     mo_grid->get_frontend_fieldcatalog( IMPORTING et_fieldcatalog = lt_fieldcat ).

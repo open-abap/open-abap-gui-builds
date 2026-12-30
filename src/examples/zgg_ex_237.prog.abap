@@ -33,15 +33,15 @@ CLASS lcl_model DEFINITION.
              airline TYPE c LENGTH 20,
            END OF ty_flight.
     DATA mt_flight TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
+    DATA mo_alv TYPE REF TO cl_salv_table.
 
     METHODS column
       IMPORTING
-        iv_name       TYPE zgg_lvc_fname
+        iv_name       TYPE lvc_fname
       RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_salv_column_table.
+        VALUE(result) TYPE REF TO cl_salv_column_table.
     METHODS on_link
-      FOR EVENT link_click OF zcl_gg_salv_events_table
+      FOR EVENT link_click OF cl_salv_events_table
       IMPORTING row column.
 ENDCLASS.
 
@@ -98,14 +98,14 @@ CLASS lcl_model IMPLEMENTATION.
       ( carrier = 'LH' city = 'Frankfurt' state = '@08@' sign = '+' booked = 'X' seats = 120 price = '430.50' number = '000400' code = 'FRAJFK' airline = 'Lufthansa' )
       ( carrier = 'AA' city = 'New York' state = '@0A@' sign = '-' seats = 0 price = '-20.25' number = '000017' code = 'JFKSFO' airline = 'American Airlines' ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_flight ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     LOOP AT mo_alv->get_columns( )->get( ) INTO DATA(ls_column).
@@ -118,7 +118,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD column.
     TRY.
         result ?= mo_alv->get_columns( )->get_column( iv_name ).
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = |No column { iv_name }|.
     ENDTRY.
   ENDMETHOD.
@@ -138,19 +138,19 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD checkbox.
-    column( 'BOOKED' )->set_cell_type( zif_gg_salv_c_cell_type=>checkbox_hotspot ).
+    column( 'BOOKED' )->set_cell_type( if_salv_c_cell_type=>checkbox_hotspot ).
     mo_alv->refresh( ).
     gv_state = |Cell type { column( 'BOOKED' )->get_cell_type( ) }|.
   ENDMETHOD.
 
   METHOD button.
-    column( 'CITY' )->set_cell_type( zif_gg_salv_c_cell_type=>button ).
+    column( 'CITY' )->set_cell_type( if_salv_c_cell_type=>button ).
     mo_alv->refresh( ).
     gv_state = |Cell type { column( 'CITY' )->get_cell_type( ) }|.
   ENDMETHOD.
 
   METHOD link.
-    column( 'CARRIER' )->set_cell_type( zif_gg_salv_c_cell_type=>hotspot ).
+    column( 'CARRIER' )->set_cell_type( if_salv_c_cell_type=>hotspot ).
     mo_alv->refresh( ).
     gv_state = |Cell type { column( 'CARRIER' )->get_cell_type( ) }|.
   ENDMETHOD.
@@ -172,7 +172,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD alignment.
-    column( 'CITY' )->set_alignment( zif_gg_salv_c_alignment=>centered ).
+    column( 'CITY' )->set_alignment( if_salv_c_alignment=>centered ).
     column( 'CITY' )->set_output_length( 30 ).
     mo_alv->refresh( ).
     gv_state = |Alignment { column( 'CITY' )->get_alignment( ) }, length { column( 'CITY' )->get_output_length( ) }|.
@@ -208,7 +208,7 @@ CLASS lcl_model IMPLEMENTATION.
         column( 'CARRIER' )->set_text_column( 'AIRLINE' ).
         mo_alv->refresh( ).
         gv_state = |Text of the carrier in { column( 'CARRIER' )->get_text_column( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No such column'.
     ENDTRY.
   ENDMETHOD.
@@ -220,6 +220,6 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_link.
     gv_state = |Link { column } in row { row }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

@@ -12,16 +12,16 @@ CLASS lcl_model DEFINITION.
     METHODS columns.
 
   PRIVATE SECTION.
-    TYPES ty_items TYPE STANDARD TABLE OF zgg_mtreeitm WITH DEFAULT KEY.
+    TYPES ty_items TYPE STANDARD TABLE OF mtreeitm WITH DEFAULT KEY.
 
-    DATA mo_simple TYPE REF TO zcl_gg_simple_tree_model.
-    DATA mo_columns TYPE REF TO zcl_gg_gui_column_tree.
+    DATA mo_simple TYPE REF TO cl_simple_tree_model.
+    DATA mo_columns TYPE REF TO cl_gui_column_tree.
 
     METHODS on_open
-      FOR EVENT expand_no_children OF zcl_gg_simple_tree_model
+      FOR EVENT expand_no_children OF cl_simple_tree_model
       IMPORTING node_key.
     METHODS on_key
-      FOR EVENT node_keypress OF zcl_gg_simple_tree_model
+      FOR EVENT node_keypress OF cl_simple_tree_model
       IMPORTING node_key key.
 ENDCLASS.
 
@@ -58,24 +58,24 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lo_splitter TYPE REF TO zcl_gg_gui_splitter_container.
+    DATA lo_splitter TYPE REF TO cl_gui_splitter_container.
 
-    lo_splitter = NEW #( parent  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    lo_splitter = NEW #( parent  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                          rows    = 1
                          columns = 2 ).
-    mo_simple = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_single
+    mo_simple = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_single
                        hide_selection      = 'X' ).
     mo_simple->add_nodes( VALUE #( ( node_key = 'MAIL'
                                      isfolder = 'X'
                                      text     = 'Mail' )
                                    relatkey  = 'MAIL'
-                                   relatship = zcl_gg_tree_model=>relat_last_child
+                                   relatship = cl_tree_model=>relat_last_child
                                    ( node_key = 'IN'
                                      text     = 'Inbox' )
                                    ( node_key = 'OUT'
                                      text     = 'Outbox' ) ) ).
-    mo_simple->set_registered_events( VALUE #( ( eventid = zcl_gg_tree_model=>eventid_node_keypress ) ) ).
-    mo_simple->add_key_stroke( zcl_gg_tree_model=>key_insert ).
+    mo_simple->set_registered_events( VALUE #( ( eventid = cl_tree_model=>eventid_node_keypress ) ) ).
+    mo_simple->add_key_stroke( cl_tree_model=>key_insert ).
     SET HANDLER on_open FOR mo_simple.
     SET HANDLER on_key FOR mo_simple.
     mo_simple->create_tree_control( parent = lo_splitter->get_container( row    = 1
@@ -84,18 +84,18 @@ CLASS lcl_model IMPLEMENTATION.
 
     mo_columns = NEW #( parent                = lo_splitter->get_container( row    = 1
                                                                             column = 2 )
-                        node_selection_mode   = zcl_gg_gui_column_tree=>node_sel_mode_single
+                        node_selection_mode   = cl_gui_column_tree=>node_sel_mode_single
                         item_selection        = ' '
                         hierarchy_column_name = 'NAME'
-                        hierarchy_header      = VALUE zgg_treev_hhdr( heading = 'File'
+                        hierarchy_header      = VALUE treev_hhdr( heading = 'File'
                                                                   width   = 20 ) ).
     mo_columns->add_column( name        = 'SIZE'
                             width       = 10
                             header_text = 'Size' ).
     mo_columns->add_nodes_and_items(
-      node_table                = VALUE zgg_treev_ntab( ( node_key = 'F1' ) )
+      node_table                = VALUE treev_ntab( ( node_key = 'F1' ) )
       item_table                = VALUE ty_items( node_key = 'F1'
-                                                  class    = zcl_gg_gui_column_tree=>item_class_text
+                                                  class    = cl_gui_column_tree=>item_class_text
                                                   ( item_name = 'NAME' text = 'report.txt' )
                                                   ( item_name = 'SIZE' text = '12 KB' ) )
       item_table_structure_name = 'MTREEITM' ).
@@ -109,7 +109,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_simple->node_set_expanded_image( node_key  = 'MAIL'
                                         exp_image = '@02@' ).
     mo_simple->node_set_style( node_key = 'OUT'
-                               style    = zcl_gg_tree_model=>style_emphasized_b ).
+                               style    = cl_tree_model=>style_emphasized_b ).
     mo_simple->node_set_text( node_key = 'OUT'
                               text     = 'Sent items' ).
     mo_simple->node_get_text(
@@ -140,19 +140,19 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD on_open.
     mo_simple->add_node( node_key          = 'NEW'
                          relative_node_key = node_key
-                         relationship      = zcl_gg_tree_model=>relat_last_child
+                         relationship      = cl_tree_model=>relat_last_child
                          text              = 'New message' ).
     mo_simple->expand_node( node_key ).
   ENDMETHOD.
 
   METHOD on_key.
     gv_state = |Key { key } on { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD frame.
     mo_simple->set_has_3d_frame( ' ' ).
-    mo_simple->add_style_info( style = zcl_gg_tree_model=>style_emphasized_b
+    mo_simple->add_style_info( style = cl_tree_model=>style_emphasized_b
                                info  = 'Changed today' ).
     gv_state = |Hidden selection: { mo_simple->get_hide_selection( ) }, mode { mo_simple->get_node_selection_mode( ) }|.
   ENDMETHOD.
@@ -170,14 +170,14 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD columns.
-    DATA lt_widths TYPE zgg_treev_cowt.
+    DATA lt_widths TYPE treev_cowt.
 
     mo_columns->insert_hierarchy_column( name               = 'STATE'
                                          predecessor_column = 'NAME' ).
     mo_columns->update_nodes_and_items(
       item_table                = VALUE ty_items( ( node_key  = 'F1'
                                                     item_name = 'STATE'
-                                                    class     = zcl_gg_gui_column_tree=>item_class_text
+                                                    class     = cl_gui_column_tree=>item_class_text
                                                     text      = '(draft)' ) )
       item_table_structure_name = 'MTREEITM' ).
     mo_columns->hierarchy_header_set_t_image( '@01@' ).

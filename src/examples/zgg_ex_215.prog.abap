@@ -10,17 +10,17 @@ TYPES: BEGIN OF ty_row,
          amount TYPE i,
        END OF ty_row.
 
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gt_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
 
 FORM display_alv.
-  DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+  DATA lt_fieldcat TYPE lvc_t_fcat.
 
   IF go_grid IS NOT INITIAL.
     RETURN.
   ENDIF.
 
-  go_grid = NEW #( i_parent = zcl_gg_gui_container=>default_screen ).
+  go_grid = NEW #( i_parent = cl_gui_container=>default_screen ).
 
   lt_fieldcat = VALUE #(
     ( fieldname = 'ID'     coltext = 'ID'     inttype = 'N' )

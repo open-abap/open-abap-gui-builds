@@ -12,31 +12,31 @@ CLASS lcl_tree DEFINITION.
 
   PRIVATE SECTION.
     TYPES BEGIN OF ty_item.
-    INCLUDE TYPE zgg_treev_item.
+    INCLUDE TYPE treev_item.
     TYPES text TYPE c LENGTH 40.
     TYPES END OF ty_item.
     TYPES ty_items TYPE STANDARD TABLE OF ty_item WITH DEFAULT KEY.
 
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_tree TYPE REF TO zcl_gg_gui_column_tree.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_tree TYPE REF TO cl_gui_column_tree.
 
     METHODS on_checkbox
-      FOR EVENT checkbox_change OF zcl_gg_gui_column_tree
+      FOR EVENT checkbox_change OF cl_gui_column_tree
       IMPORTING node_key item_name checked.
     METHODS on_button
-      FOR EVENT button_click OF zcl_gg_gui_column_tree
+      FOR EVENT button_click OF cl_gui_column_tree
       IMPORTING node_key item_name.
     METHODS on_link
-      FOR EVENT link_click OF zcl_gg_gui_column_tree
+      FOR EVENT link_click OF cl_gui_column_tree
       IMPORTING node_key item_name.
     METHODS on_header
-      FOR EVENT header_click OF zcl_gg_gui_column_tree
+      FOR EVENT header_click OF cl_gui_column_tree
       IMPORTING header_name.
     METHODS on_item_menu
-      FOR EVENT item_context_menu_request OF zcl_gg_gui_column_tree
+      FOR EVENT item_context_menu_request OF cl_gui_column_tree
       IMPORTING node_key item_name menu.
     METHODS on_item_function
-      FOR EVENT item_context_menu_select OF zcl_gg_gui_column_tree
+      FOR EVENT item_context_menu_select OF cl_gui_column_tree
       IMPORTING node_key item_name fcode.
 ENDCLASS.
 
@@ -71,16 +71,16 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD constructor.
-    DATA ls_header TYPE zgg_treev_hhdr.
+    DATA ls_header TYPE treev_hhdr.
     DATA lt_events TYPE cntl_simple_events.
-    DATA lt_nodes TYPE zgg_treev_ntab.
+    DATA lt_nodes TYPE treev_ntab.
     DATA lt_items TYPE ty_items.
 
     mo_container = NEW #( container_name = 'CC_MAIN' ).
     ls_header-heading = 'Airline / flight'.
     ls_header-width = 30.
     mo_tree = NEW #( parent                = mo_container
-                     node_selection_mode   = zcl_gg_gui_column_tree=>node_sel_mode_single
+                     node_selection_mode   = cl_gui_column_tree=>node_sel_mode_single
                      item_selection        = 'X'
                      hierarchy_column_name = 'FLIGHT'
                      hierarchy_header      = ls_header ).
@@ -90,7 +90,7 @@ CLASS lcl_tree IMPLEMENTATION.
                          header_text = 'Booked' ).
     mo_tree->add_column( name           = 'PRICE'
                          width          = 12
-                         alignment      = zcl_gg_gui_column_tree=>align_right
+                         alignment      = cl_gui_column_tree=>align_right
                          header_text    = 'Price'
                          header_tooltip = 'Price per seat' ).
     mo_tree->insert_column( name               = 'ACTION'
@@ -98,11 +98,11 @@ CLASS lcl_tree IMPLEMENTATION.
                             width              = 16
                             header_text        = 'Action' ).
     lt_events = VALUE #(
-      ( eventid = zcl_gg_gui_column_tree=>eventid_checkbox_change )
-      ( eventid = zcl_gg_gui_column_tree=>eventid_button_click )
-      ( eventid = zcl_gg_gui_column_tree=>eventid_link_click )
-      ( eventid = zcl_gg_gui_column_tree=>eventid_header_click )
-      ( eventid = zcl_gg_gui_column_tree=>eventid_item_context_menu_req ) ).
+      ( eventid = cl_gui_column_tree=>eventid_checkbox_change )
+      ( eventid = cl_gui_column_tree=>eventid_button_click )
+      ( eventid = cl_gui_column_tree=>eventid_link_click )
+      ( eventid = cl_gui_column_tree=>eventid_header_click )
+      ( eventid = cl_gui_column_tree=>eventid_item_context_menu_req ) ).
     mo_tree->set_registered_events( lt_events ).
     SET HANDLER on_checkbox FOR mo_tree.
     SET HANDLER on_button FOR mo_tree.
@@ -113,18 +113,18 @@ CLASS lcl_tree IMPLEMENTATION.
 
     lt_nodes = VALUE #(
       ( node_key = 'LH' isfolder = 'X' )
-      ( node_key = 'LH400' relatkey = 'LH' relatship = zcl_gg_gui_column_tree=>relat_last_child )
-      ( node_key = 'LH402' relatkey = 'LH' relatship = zcl_gg_gui_column_tree=>relat_last_child ) ).
+      ( node_key = 'LH400' relatkey = 'LH' relatship = cl_gui_column_tree=>relat_last_child )
+      ( node_key = 'LH402' relatkey = 'LH' relatship = cl_gui_column_tree=>relat_last_child ) ).
     lt_items = VALUE #(
-      ( node_key = 'LH' item_name = 'FLIGHT' class = zcl_gg_gui_column_tree=>item_class_text text = 'Lufthansa' )
-      ( node_key = 'LH400' item_name = 'FLIGHT' class = zcl_gg_gui_column_tree=>item_class_text text = 'LH 400' )
-      ( node_key = 'LH400' item_name = 'CITY' class = zcl_gg_gui_column_tree=>item_class_link text = 'New York' )
-      ( node_key = 'LH400' item_name = 'BOOKED' class = zcl_gg_gui_column_tree=>item_class_checkbox editable = 'X' text = 'Confirmed' )
-      ( node_key = 'LH400' item_name = 'ACTION' class = zcl_gg_gui_column_tree=>item_class_button text = 'Cancel' )
-      ( node_key = 'LH400' item_name = 'PRICE' class = zcl_gg_gui_column_tree=>item_class_text text = '899.00' )
-      ( node_key = 'LH402' item_name = 'FLIGHT' class = zcl_gg_gui_column_tree=>item_class_text text = 'LH 402' )
-      ( node_key = 'LH402' item_name = 'BOOKED' class = zcl_gg_gui_column_tree=>item_class_checkbox chosen = 'X' text = 'Fixed' )
-      ( node_key = 'LH402' item_name = 'PRICE' class = zcl_gg_gui_column_tree=>item_class_text text = '1,099.00' ) ).
+      ( node_key = 'LH' item_name = 'FLIGHT' class = cl_gui_column_tree=>item_class_text text = 'Lufthansa' )
+      ( node_key = 'LH400' item_name = 'FLIGHT' class = cl_gui_column_tree=>item_class_text text = 'LH 400' )
+      ( node_key = 'LH400' item_name = 'CITY' class = cl_gui_column_tree=>item_class_link text = 'New York' )
+      ( node_key = 'LH400' item_name = 'BOOKED' class = cl_gui_column_tree=>item_class_checkbox editable = 'X' text = 'Confirmed' )
+      ( node_key = 'LH400' item_name = 'ACTION' class = cl_gui_column_tree=>item_class_button text = 'Cancel' )
+      ( node_key = 'LH400' item_name = 'PRICE' class = cl_gui_column_tree=>item_class_text text = '899.00' )
+      ( node_key = 'LH402' item_name = 'FLIGHT' class = cl_gui_column_tree=>item_class_text text = 'LH 402' )
+      ( node_key = 'LH402' item_name = 'BOOKED' class = cl_gui_column_tree=>item_class_checkbox chosen = 'X' text = 'Fixed' )
+      ( node_key = 'LH402' item_name = 'PRICE' class = cl_gui_column_tree=>item_class_text text = '1,099.00' ) ).
     mo_tree->add_nodes_and_items( node_table                = lt_nodes
                                   item_table                = lt_items
                                   item_table_structure_name = 'MTREEITM' ).
@@ -132,7 +132,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD reorder.
-    DATA lt_columns TYPE zgg_treev_cona.
+    DATA lt_columns TYPE treev_cona.
 
     mo_tree->set_column_order( VALUE #( ( 'PRICE' ) ( 'BOOKED' ) ( 'ACTION' ) ) ).
     mo_tree->get_column_order( CHANGING columns = lt_columns ).
@@ -148,7 +148,7 @@ CLASS lcl_tree IMPLEMENTATION.
     mo_tree->column_set_heading_text( column_name = 'PRICE'
                                       text        = 'Fare' ).
     mo_tree->column_set_alignment( column_name = 'PRICE'
-                                   alignment   = zcl_gg_gui_column_tree=>align_center ).
+                                   alignment   = cl_gui_column_tree=>align_center ).
     mo_tree->column_set_width( column_name = 'PRICE'
                                width       = 160
                                width_pix   = 'X' ).
@@ -163,15 +163,15 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD items.
-    DATA lv_node TYPE zgg_tv_nodekey.
-    DATA lv_item TYPE zgg_tv_itmname.
+    DATA lv_node TYPE tv_nodekey.
+    DATA lv_item TYPE tv_itmname.
 
     mo_tree->item_set_text( node_key  = 'LH402'
                             item_name = 'PRICE'
                             text      = '1,199.00' ).
     mo_tree->item_set_style( node_key  = 'LH402'
                              item_name = 'PRICE'
-                             style     = zcl_gg_gui_column_tree=>style_emphasized_positive ).
+                             style     = cl_gui_column_tree=>style_emphasized_positive ).
     mo_tree->item_set_disabled( node_key  = 'LH400'
                                 item_name = 'ACTION'
                                 disabled  = 'X' ).
@@ -216,22 +216,22 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD on_checkbox.
     gv_state = |{ node_key } { item_name } is { COND string( WHEN checked = 'X' THEN 'set' ELSE 'not set' ) }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_button.
     gv_state = |Button { item_name } of { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_link.
     gv_state = |Link { item_name } of { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_header.
     gv_state = |Heading { header_name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_item_menu.
@@ -241,6 +241,6 @@ CLASS lcl_tree IMPLEMENTATION.
 
   METHOD on_item_function.
     gv_state = |{ fcode }: { node_key } { item_name }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

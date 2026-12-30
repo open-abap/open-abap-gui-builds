@@ -19,7 +19,7 @@ CLASS lcl_model DEFINITION.
              number   TYPE n LENGTH 4,
            END OF ty_language.
     DATA mt_language TYPE STANDARD TABLE OF ty_language WITH DEFAULT KEY.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -51,8 +51,8 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
-    DATA lt_sort TYPE zgg_lvc_t_sort.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
+    DATA lt_sort TYPE lvc_t_sort.
 
     mt_language = VALUE #( ( code = 'ZH' class = 'D' name = 'Chinese' speakers = 1100 rank = 1 number = 1 )
                            ( code = 'KO' class = 'D' name = 'Korean' speakers = 80 rank = 8 number = 2 )
@@ -68,7 +68,7 @@ CLASS lcl_model IMPLEMENTATION.
                            ( fieldname = 'RANK' coltext = 'Rank' scrtext_l = 'Rank' inttype = 'I' outputlen = 6 no_sum = abap_true )
                            ( fieldname = 'NUMBER' coltext = 'Number' scrtext_l = 'Number' inttype = 'N' outputlen = 6 ) ).
     lt_sort = VALUE #( ( spos = 1 fieldname = 'CLASS' up = abap_true obligatory = abap_true ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_grid->set_table_for_first_display(
       CHANGING
         it_outtab       = mt_language
@@ -77,7 +77,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD read.
-    DATA lt_filter TYPE zgg_lvc_t_filt.
+    DATA lt_filter TYPE lvc_t_filt.
 
     mo_grid->get_filter_criteria( IMPORTING et_filter = lt_filter ).
     CLEAR gv_state.
@@ -96,7 +96,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD sorts.
-    DATA lt_sort TYPE zgg_lvc_t_sort.
+    DATA lt_sort TYPE lvc_t_sort.
 
     mo_grid->get_sort_criteria( IMPORTING et_sort = lt_sort ).
     CLEAR gv_state.

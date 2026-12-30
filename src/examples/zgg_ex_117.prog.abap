@@ -1,7 +1,7 @@
 REPORT zgg_ex_117.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_generation TYPE i.
 DATA gv_large TYPE abap_bool.

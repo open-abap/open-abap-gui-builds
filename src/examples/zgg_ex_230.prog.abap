@@ -13,19 +13,19 @@ CLASS lcl_model DEFINITION.
     METHODS rebuild.
 
   PRIVATE SECTION.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_model TYPE REF TO zcl_gg_simple_tree_model.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_model TYPE REF TO cl_simple_tree_model.
 
     METHODS show.
     METHODS show_hit
       IMPORTING
         type     TYPE i
-        node_key TYPE zgg_tm_nodekey.
+        node_key TYPE tm_nodekey.
     METHODS on_open
-      FOR EVENT expand_no_children OF zcl_gg_simple_tree_model
+      FOR EVENT expand_no_children OF cl_simple_tree_model
       IMPORTING node_key.
     METHODS on_double_click
-      FOR EVENT node_double_click OF zcl_gg_simple_tree_model
+      FOR EVENT node_double_click OF cl_simple_tree_model
       IMPORTING node_key.
 ENDCLASS.
 
@@ -65,8 +65,8 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_model = NEW #( node_selection_mode = zcl_gg_tree_model=>node_sel_mode_single ).
-    mo_model->set_registered_events( VALUE #( ( eventid = zcl_gg_tree_model=>eventid_node_double_click ) ) ).
+    mo_model = NEW #( node_selection_mode = cl_tree_model=>node_sel_mode_single ).
+    mo_model->set_registered_events( VALUE #( ( eventid = cl_tree_model=>eventid_node_double_click ) ) ).
     SET HANDLER on_open FOR mo_model.
     SET HANDLER on_double_click FOR mo_model.
     mo_model->add_node( node_key = 'plant/1000'
@@ -74,18 +74,18 @@ CLASS lcl_model IMPLEMENTATION.
                         text     = 'Plant Hamburg' ).
     mo_model->add_node( node_key          = 'plant/1000/raw-materials'
                         relative_node_key = 'plant/1000'
-                        relationship      = zcl_gg_tree_model=>relat_last_child
+                        relationship      = cl_tree_model=>relat_last_child
                         isfolder          = 'X'
                         expander          = 'X'
                         text              = 'Raw materials' ).
     mo_model->add_node( node_key          = 'plant/1000/finished-goods'
                         relative_node_key = 'plant/1000'
-                        relationship      = zcl_gg_tree_model=>relat_last_child
+                        relationship      = cl_tree_model=>relat_last_child
                         isfolder          = 'X'
                         text              = 'Finished goods' ).
     mo_model->add_node( node_key          = 'plant/1000/finished-goods/pump-x7'
                         relative_node_key = 'plant/1000/finished-goods'
-                        relationship      = zcl_gg_tree_model=>relat_last_child
+                        relationship      = cl_tree_model=>relat_last_child
                         text              = 'Steel pump' ).
     mo_model->expand_root_nodes( ).
     show( ).
@@ -108,21 +108,21 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_open.
-    DATA lt_nodes TYPE zgg_treemsnota.
+    DATA lt_nodes TYPE treemsnota.
 
     lt_nodes = VALUE #( relatkey  = node_key
-                        relatship = zcl_gg_tree_model=>relat_last_child
+                        relatship = cl_tree_model=>relat_last_child
                         ( node_key = |{ node_key }/sheet-steel| text = 'Sheet steel' )
                         ( node_key = |{ node_key }/copper-wire| text = 'Copper wire' ) ).
     mo_model->add_nodes( lt_nodes ).
     mo_model->expand_node( node_key ).
     gv_state = |Loaded { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_double_click.
     gv_state = |Double click: { node_key }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD find_first.
@@ -148,11 +148,11 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD show_hit.
     CASE type.
-      WHEN zcl_gg_tree_model=>find_match.
+      WHEN cl_tree_model=>find_match.
         mo_model->set_selected_node( node_key ).
         mo_model->ensure_visible( node_key ).
         gv_state = |Found { node_key }|.
-      WHEN zcl_gg_tree_model=>find_expander_node_hit.
+      WHEN cl_tree_model=>find_expander_node_hit.
         gv_state = |Not loaded: { node_key }|.
       WHEN OTHERS.
         gv_state = 'Nothing found'.
@@ -194,7 +194,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_model->update_nodes( VALUE #( ( node_key  = 'plant/1000/finished-goods/pump-x7'
                                        text      = 'Steel pump X7'
                                        u_text    = 'X'
-                                       style     = zcl_gg_tree_model=>style_emphasized_a
+                                       style     = cl_tree_model=>style_emphasized_a
                                        u_style   = 'X'
                                        n_image   = 'BNONE'
                                        u_n_image = 'X' ) ) ).

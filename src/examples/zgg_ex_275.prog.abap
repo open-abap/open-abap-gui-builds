@@ -2,7 +2,7 @@ REPORT zgg_ex_275.
 
 * A service of the generic object services tells its toolbox when its state
 * changes. The graphic controls of the older GUI report that they do not run.
-CLASS lcl_service DEFINITION INHERITING FROM zcl_gg_gos_service.
+CLASS lcl_service DEFINITION INHERITING FROM cl_gos_service.
   PROTECTED SECTION.
     METHODS check_status REDEFINITION.
 ENDCLASS.
@@ -21,7 +21,7 @@ CLASS lcl_model DEFINITION.
     DATA mo_service TYPE REF TO lcl_service.
     DATA mv_changed TYPE string.
 
-    METHODS on_changed FOR EVENT service_changed OF zcl_gg_gos_service
+    METHODS on_changed FOR EVENT service_changed OF cl_gos_service
       IMPORTING ep_icon ep_status.
 ENDCLASS.
 
@@ -74,7 +74,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD service.
-    DATA lv_status TYPE zgg_sgs_status.
+    DATA lv_status TYPE sgs_status.
 
     mo_service->set_object(
       EXPORTING
@@ -92,7 +92,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD lock.
     mo_service->update_service( ip_icon   = CONV #( icon_locked )
-                                ip_status = zcl_gg_gos_service=>mp_status_inactive ).
+                                ip_status = cl_gos_service=>mp_status_inactive ).
     gv_state = mv_changed.
   ENDMETHOD.
 
@@ -111,7 +111,7 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lv_command TYPE c LENGTH 20.
     DATA lv_handle TYPE cntl_handle.
 
-    DATA(lo_chart) = NEW zcl_gg_gui_barchart( ).
+    DATA(lo_chart) = NEW cl_gui_barchart( ).
     lo_chart->graphic_pbo( status_text = 'Plan' ).
     lo_chart->graphic_pai( IMPORTING graph_cmd = lv_command ).
     lo_chart->get_control_handle( IMPORTING control_handle = lv_handle ).
@@ -122,7 +122,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD proxy.
     DATA lv_return TYPE symsgno.
 
-    DATA(lo_proxy) = NEW zcl_gg_gui_gp_pres( ).
+    DATA(lo_proxy) = NEW cl_gui_gp_pres( ).
     lo_proxy->set_dc_names(
       EXPORTING
         obj_id = 'SALES'
@@ -134,7 +134,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD drag.
-    DATA(lo_flavors) = NEW zcl_gg_dragdrop( ).
+    DATA(lo_flavors) = NEW cl_dragdrop( ).
     lo_flavors->add( flavor     = 'LINE'
                      dragsrc    = abap_true
                      droptarget = abap_false ).
@@ -143,7 +143,7 @@ CLASS lcl_model IMPLEMENTATION.
                      droptarget = abap_true ).
     DATA(lt_source) = lo_flavors->get_flavors( abap_true ).
     DATA(lt_target) = lo_flavors->get_flavors( abap_false ).
-    DATA(lo_object) = NEW zcl_gg_dragdropobject( ).
+    DATA(lo_object) = NEW cl_dragdropobject( ).
     lo_object->abort( ).
     gv_state = |Drags { concat_lines_of( lt_source ) }, takes { concat_lines_of( lt_target ) }, state { lo_object->state }|.
   ENDMETHOD.

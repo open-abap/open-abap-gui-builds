@@ -1,7 +1,7 @@
 REPORT zgg_ex_132.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_refreshes TYPE i.
 DATA gv_enabled TYPE abap_bool VALUE abap_true.
@@ -14,8 +14,8 @@ MODULE status_0100 OUTPUT.
   IF go_container IS INITIAL.
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_editor = NEW #( parent = go_container ).
-    go_editor->set_toolbar_mode( zcl_gg_gui_textedit=>true ).
-    go_editor->set_statusbar_mode( zcl_gg_gui_textedit=>true ).
+    go_editor->set_toolbar_mode( cl_gui_textedit=>true ).
+    go_editor->set_statusbar_mode( cl_gui_textedit=>true ).
   ENDIF.
   go_editor->set_textstream( |Control refreshed { gv_refreshes } times| ).
   go_editor->set_enable( gv_enabled ).

@@ -26,19 +26,19 @@ CLASS lcl_model DEFINITION.
              orders  TYPE i,
              lines   TYPE i,
              status  TYPE c LENGTH 1,
-             color   TYPE zgg_lvc_t_scol,
-             types   TYPE zgg_salv_t_int4_column,
-             links   TYPE zgg_salv_t_int4_column,
+             color   TYPE lvc_t_scol,
+             types   TYPE salv_t_int4_column,
+             links   TYPE salv_t_int4_column,
            END OF ty_partner.
     DATA mt_partner TYPE STANDARD TABLE OF ty_partner WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mo_columns TYPE REF TO zcl_gg_salv_columns_table.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mo_columns TYPE REF TO cl_salv_columns_table.
 
     METHODS set_lights
       IMPORTING
         iv_condensed TYPE abap_bool.
     METHODS on_link
-      FOR EVENT link_click OF zcl_gg_salv_events_table
+      FOR EVENT link_click OF cl_salv_events_table
       IMPORTING row column.
 ENDCLASS.
 
@@ -90,30 +90,30 @@ CLASS lcl_model IMPLEMENTATION.
     mt_partner = VALUE #(
       ( id = 'P-1' name = 'Northwind' country = 'DK' orders = 12 lines = 40 status = '3'
         color = VALUE #( ( fname = 'ORDERS' color = VALUE #( col = 5 ) ) )
-        types = VALUE #( ( columnname = 'NAME' value = zif_gg_salv_c_cell_type=>button ) )
+        types = VALUE #( ( columnname = 'NAME' value = if_salv_c_cell_type=>button ) )
         links = VALUE #( ( columnname = 'NAME' value = 1 ) ) )
       ( id = 'P-2' name = 'Contoso' country = 'US' orders = 3 lines = 9 status = '2'
-        types = VALUE #( ( columnname = 'NAME' value = zif_gg_salv_c_cell_type=>hotspot ) )
+        types = VALUE #( ( columnname = 'NAME' value = if_salv_c_cell_type=>hotspot ) )
         links = VALUE #( ( columnname = 'NAME' value = 2 ) ) )
       ( id = 'P-3' name = 'Fabrikam' country = 'DE' orders = 0 lines = 0 status = '1'
         color = VALUE #( ( color = VALUE #( col = 6 ) ) ) ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_partner ).
         mo_columns = mo_alv->get_columns( ).
-        CAST zcl_gg_salv_column_table( mo_columns->get_column( 'ID' ) )->set_key( ).
+        CAST cl_salv_column_table( mo_columns->get_column( 'ID' ) )->set_key( ).
         mo_columns->get_column( 'ID' )->set_medium_text( 'Partner' ).
         mo_columns->get_column( 'NAME' )->set_medium_text( 'Name' ).
         mo_columns->get_column( 'COUNTRY' )->set_medium_text( 'Country' ).
         mo_columns->get_column( 'ORDERS' )->set_medium_text( 'Orders' ).
         mo_columns->get_column( 'LINES' )->set_visible( abap_false ).
         mo_columns->get_column( 'STATUS' )->set_technical( ).
-      CATCH zcx_gg_salv_msg zcx_gg_salv_not_found.
+      CATCH cx_salv_msg cx_salv_not_found.
         RETURN.
     ENDTRY.
     SET HANDLER on_link FOR mo_alv->get_event( ).
@@ -126,7 +126,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_alv->refresh( ).
     TRY.
         gv_state = |Country { mo_columns->get_column_position( 'COUNTRY' ) }, partner { mo_columns->get_column_position( 'ID' ) }|.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No such column'.
     ENDTRY.
   ENDMETHOD.
@@ -158,10 +158,10 @@ CLASS lcl_model IMPLEMENTATION.
                                       condensed = iv_condensed ).
     TRY.
         mo_alv->get_functional_settings( )->get_tooltips( )->add_tooltip(
-          type    = zcl_gg_salv_tooltip=>c_type_exception
+          type    = cl_salv_tooltip=>c_type_exception
           value   = '1'
           tooltip = 'Blocked' ).
-      CATCH zcx_gg_salv_existing.
+      CATCH cx_salv_existing.
         gv_state = 'The quick info is there already'.
     ENDTRY.
     mo_alv->refresh( ).
@@ -174,13 +174,13 @@ CLASS lcl_model IMPLEMENTATION.
         mo_columns->set_cell_type_column( 'TYPES' ).
         mo_alv->refresh( ).
         gv_state = |Cell types from { mo_columns->get_cell_type_column( ) }|.
-      CATCH zcx_gg_salv_data_error.
+      CATCH cx_salv_data_error.
         gv_state = 'No column of cell types'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD links.
-    DATA lo_links TYPE REF TO zcl_gg_salv_hyperlinks.
+    DATA lo_links TYPE REF TO cl_salv_hyperlinks.
 
     lo_links = mo_alv->get_functional_settings( )->get_hyperlinks( ).
     TRY.
@@ -191,7 +191,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_columns->set_hyperlink_entry_column( 'LINKS' ).
         mo_alv->refresh( ).
         gv_state = |{ lo_links->get_count( ) } links from { mo_columns->get_hyperlink_entry_column( ) }|.
-      CATCH zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_existing cx_salv_data_error.
         gv_state = 'The links are there already'.
     ENDTRY.
   ENDMETHOD.
@@ -204,7 +204,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_alv->get_aggregations( )->add_aggregation( 'LINES' ).
         mo_alv->refresh( ).
         gv_state = |Lines counted in { mo_columns->get_count_column( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error zcx_gg_salv_existing.
+      CATCH cx_salv_not_found cx_salv_data_error cx_salv_existing.
         gv_state = 'The lines are counted already'.
     ENDTRY.
   ENDMETHOD.
@@ -237,6 +237,6 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_link.
     gv_state = |Link { column } in row { row }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 ENDCLASS.

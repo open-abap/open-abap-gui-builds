@@ -1,7 +1,7 @@
 REPORT zgg_ex_124.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_picture TYPE REF TO zcl_gg_gui_picture.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_picture TYPE REF TO cl_gui_picture.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_url TYPE c LENGTH 255 VALUE '/assets/icons/refresh.svg'.
 DATA gv_result TYPE i.
@@ -22,10 +22,10 @@ ENDMODULE.
 MODULE user_command_0100 INPUT.
   CASE gv_ok_code.
     WHEN 'FIT'.
-      go_picture->set_display_mode( zcl_gg_gui_picture=>display_mode_fit_center ).
+      go_picture->set_display_mode( cl_gui_picture=>display_mode_fit_center ).
       gv_state = 'Fit and centered'.
     WHEN 'NORMAL'.
-      go_picture->set_display_mode( zcl_gg_gui_picture=>display_mode_normal ).
+      go_picture->set_display_mode( cl_gui_picture=>display_mode_normal ).
       gv_state = 'Normal size'.
     WHEN 'CLEAR'.
       go_picture->clear_picture( ).

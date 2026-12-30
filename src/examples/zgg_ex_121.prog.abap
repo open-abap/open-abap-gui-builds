@@ -2,12 +2,12 @@ REPORT zgg_ex_121.
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_close FOR EVENT close OF zcl_gg_gui_dialogbox_container
+    CLASS-METHODS on_close FOR EVENT close OF cl_gui_dialogbox_container
       IMPORTING sender.
 ENDCLASS.
 
-DATA go_dialog TYPE REF TO zcl_gg_gui_dialogbox_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
+DATA go_dialog TYPE REF TO cl_gui_dialogbox_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 

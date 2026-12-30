@@ -12,9 +12,9 @@ CLASS lcl_model DEFINITION.
     METHODS none.
 
   PRIVATE SECTION.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
     DATA mr_table TYPE REF TO data.
-    DATA mt_fields TYPE zgg_lvc_t_fcat.
+    DATA mt_fields TYPE lvc_t_fcat.
 
     METHODS catalog
       IMPORTING
@@ -22,17 +22,17 @@ CLASS lcl_model DEFINITION.
 
     METHODS fill
       IMPORTING
-        style_field TYPE zgg_lvc_fname.
+        style_field TYPE lvc_fname.
 
     METHODS lock_first
       IMPORTING
-        style_field TYPE zgg_lvc_fname
+        style_field TYPE lvc_fname
       CHANGING
         row         TYPE any.
 
     METHODS display
       IMPORTING
-        style_field TYPE zgg_lvc_fname OPTIONAL.
+        style_field TYPE lvc_fname OPTIONAL.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -68,7 +68,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     short( ).
   ENDMETHOD.
 
@@ -120,11 +120,11 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD lock_first.
-    FIELD-SYMBOLS <styles> TYPE zgg_lvc_t_styl.
+    FIELD-SYMBOLS <styles> TYPE lvc_t_styl.
 
     ASSIGN COMPONENT style_field OF STRUCTURE row TO <styles>.
     INSERT VALUE #( fieldname = 'Q1'
-                    style     = zcl_gg_gui_alv_grid=>mc_style_disabled ) INTO TABLE <styles>.
+                    style     = cl_gui_alv_grid=>mc_style_disabled ) INTO TABLE <styles>.
   ENDMETHOD.
 
   METHOD display.
@@ -142,7 +142,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD short.
     catalog( 2 ).
-    zcl_gg_alv_table_create=>create_dynamic_table(
+    cl_alv_table_create=>create_dynamic_table(
       EXPORTING
         it_fieldcatalog = mt_fields
       IMPORTING
@@ -153,7 +153,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD long.
     catalog( 4 ).
-    zcl_gg_alv_table_create=>create_dynamic_table(
+    cl_alv_table_create=>create_dynamic_table(
       EXPORTING
         it_fieldcatalog = mt_fields
       IMPORTING
@@ -163,11 +163,11 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD lock.
-    DATA lv_style TYPE zgg_lvc_fname.
+    DATA lv_style TYPE lvc_fname.
 
     catalog( 1 ).
     mt_fields[ fieldname = 'Q1' ]-edit = 'X'.
-    zcl_gg_alv_table_create=>create_dynamic_table(
+    cl_alv_table_create=>create_dynamic_table(
       EXPORTING
         i_style_table   = 'X'
         it_fieldcatalog = mt_fields
@@ -193,9 +193,9 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD none.
     DATA lr_table TYPE REF TO data.
-    DATA lt_fields TYPE zgg_lvc_t_fcat.
+    DATA lt_fields TYPE lvc_t_fcat.
 
-    zcl_gg_alv_table_create=>create_dynamic_table(
+    cl_alv_table_create=>create_dynamic_table(
       EXPORTING
         it_fieldcatalog = lt_fields
       IMPORTING

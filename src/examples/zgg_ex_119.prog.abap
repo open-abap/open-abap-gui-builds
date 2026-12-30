@@ -2,10 +2,10 @@ REPORT zgg_ex_119.
 
 TYPES ty_html_line TYPE c LENGTH 255.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_splitter TYPE REF TO zcl_gg_gui_easy_splitter_cont.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
-DATA go_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_splitter TYPE REF TO cl_gui_easy_splitter_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
+DATA go_viewer TYPE REF TO cl_gui_html_viewer.
 DATA gt_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
 DATA gv_url TYPE c LENGTH 255.
 DATA gv_ok_code TYPE sy-ucomm.
@@ -19,7 +19,7 @@ MODULE status_0100 OUTPUT.
   IF go_container IS INITIAL.
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_splitter = NEW #( parent        = go_container
-                         orientation   = zcl_gg_gui_easy_splitter_cont=>orientation_horizontal
+                         orientation   = cl_gui_easy_splitter_container=>orientation_horizontal
                          sash_position = gv_sash ).
     go_editor = NEW #( parent = go_splitter->top_left_container ).
     go_editor->set_textstream( 'Easy splitter content' ).

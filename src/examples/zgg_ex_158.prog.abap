@@ -16,13 +16,13 @@ TYPES: BEGIN OF ty_flight,
 
 DATA gt_carriers TYPE STANDARD TABLE OF ty_carrier WITH DEFAULT KEY.
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_binding TYPE zgg_salv_t_hierseq_binding.
-DATA go_hierseq TYPE REF TO zcl_gg_salv_hierseq_table.
-DATA go_columns TYPE REF TO zcl_gg_salv_columns_hierseq.
-DATA go_column TYPE REF TO zcl_gg_salv_column.
-DATA gx_data TYPE REF TO zcx_gg_salv_data_error.
-DATA gx_existing TYPE REF TO zcx_gg_salv_existing.
-DATA gx_not_found TYPE REF TO zcx_gg_salv_not_found.
+DATA gt_binding TYPE salv_t_hierseq_binding.
+DATA go_hierseq TYPE REF TO cl_salv_hierseq_table.
+DATA go_columns TYPE REF TO cl_salv_columns_hierseq.
+DATA go_column TYPE REF TO cl_salv_column.
+DATA gx_data TYPE REF TO cx_salv_data_error.
+DATA gx_existing TYPE REF TO cx_salv_existing.
+DATA gx_not_found TYPE REF TO cx_salv_not_found.
 
 START-OF-SELECTION.
   gt_carriers = VALUE #(
@@ -35,7 +35,7 @@ START-OF-SELECTION.
   gt_binding = VALUE #( ( master = 'CARRID' slave = 'CARRID' ) ).
 
   TRY.
-      zcl_gg_salv_hierseq_table=>factory(
+      cl_salv_hierseq_table=>factory(
         EXPORTING
           t_binding_level1_level2 = gt_binding
         IMPORTING
@@ -43,9 +43,9 @@ START-OF-SELECTION.
         CHANGING
           t_table_level1          = gt_carriers
           t_table_level2          = gt_flights ).
-    CATCH zcx_gg_salv_data_error INTO gx_data.
+    CATCH cx_salv_data_error INTO gx_data.
       MESSAGE gx_data TYPE 'E'.
-    CATCH zcx_gg_salv_not_found INTO gx_not_found.
+    CATCH cx_salv_not_found INTO gx_not_found.
       MESSAGE gx_not_found TYPE 'E'.
   ENDTRY.
 
@@ -73,11 +73,11 @@ START-OF-SELECTION.
       go_column->set_long_text( 'Occupied' ).
 
       go_hierseq->get_aggregations( 2 )->add_aggregation( 'SEATSOCC' ).
-    CATCH zcx_gg_salv_not_found INTO gx_not_found.
+    CATCH cx_salv_not_found INTO gx_not_found.
       MESSAGE gx_not_found TYPE 'E'.
-    CATCH zcx_gg_salv_data_error INTO gx_data.
+    CATCH cx_salv_data_error INTO gx_data.
       MESSAGE gx_data TYPE 'E'.
-    CATCH zcx_gg_salv_existing INTO gx_existing.
+    CATCH cx_salv_existing INTO gx_existing.
       MESSAGE gx_existing TYPE 'E'.
   ENDTRY.
 

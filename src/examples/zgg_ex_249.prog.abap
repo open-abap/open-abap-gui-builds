@@ -17,7 +17,7 @@ CLASS lcl_model DEFINITION.
              plane   TYPE c LENGTH 10,
            END OF ty_flight.
     DATA mt_flight TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-    DATA mo_grid TYPE REF TO zcl_gg_gui_alv_grid.
+    DATA mo_grid TYPE REF TO cl_gui_alv_grid.
 ENDCLASS.
 
 DATA go_model TYPE REF TO lcl_model.
@@ -47,7 +47,7 @@ ENDMODULE.
 
 CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     mt_flight = VALUE #( ( carrier = 'LH' city = 'Berlin' seats = 180 booked = 90 plane = 'A320' )
                          ( carrier = 'SK' city = 'Oslo' seats = 120 booked = 100 plane = 'B737' )
@@ -58,7 +58,7 @@ CLASS lcl_model IMPLEMENTATION.
                            ( fieldname = 'SEATS' coltext = 'Seats' inttype = 'I' outputlen = 8 )
                            ( fieldname = 'BOOKED' coltext = 'Booked' inttype = 'I' outputlen = 8 )
                            ( fieldname = 'PLANE' coltext = 'Plane' outputlen = 10 no_out = abap_true ) ).
-    mo_grid = NEW #( i_parent = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' ) ).
+    mo_grid = NEW #( i_parent = NEW cl_gui_custom_container( container_name = 'CC_MAIN' ) ).
     mo_grid->set_table_for_first_display(
       EXPORTING
         is_variant      = VALUE #( report = 'ZGG_EX_249' )
@@ -69,7 +69,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD widen.
-    DATA ls_layout TYPE zgg_lvc_s_layo.
+    DATA ls_layout TYPE lvc_s_layo.
 
     mo_grid->get_frontend_layout( IMPORTING es_layout = ls_layout ).
     ls_layout-cwidth_opt = abap_false.
@@ -80,8 +80,8 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD read.
     DATA ls_variant TYPE disvariant.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
-    DATA ls_layout TYPE zgg_lvc_s_layo.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
+    DATA ls_layout TYPE lvc_s_layo.
 
     mo_grid->get_variant( IMPORTING es_variant = ls_variant ).
     mo_grid->get_frontend_fieldcatalog( IMPORTING et_fieldcatalog = lt_fieldcat ).

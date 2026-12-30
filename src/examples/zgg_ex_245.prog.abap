@@ -17,18 +17,18 @@ CLASS lcl_model DEFINITION.
     METHODS scroll.
 
   PRIVATE SECTION.
-    DATA mo_editor TYPE REF TO zcl_gg_gui_textedit.
+    DATA mo_editor TYPE REF TO cl_gui_textedit.
 
     METHODS word
       RETURNING
         VALUE(result) TYPE string.
 
-    METHODS on_dblclick FOR EVENT dblclick OF zcl_gg_gui_textedit.
-    METHODS on_f1 FOR EVENT f1 OF zcl_gg_gui_textedit.
-    METHODS on_f4 FOR EVENT f4 OF zcl_gg_gui_textedit.
-    METHODS on_context_menu FOR EVENT context_menu OF zcl_gg_gui_textedit
+    METHODS on_dblclick FOR EVENT dblclick OF cl_gui_textedit.
+    METHODS on_f1 FOR EVENT f1 OF cl_gui_textedit.
+    METHODS on_f4 FOR EVENT f4 OF cl_gui_textedit.
+    METHODS on_context_menu FOR EVENT context_menu OF cl_gui_textedit
       IMPORTING menu.
-    METHODS on_selected FOR EVENT context_menu_selected OF zcl_gg_gui_textedit
+    METHODS on_selected FOR EVENT context_menu_selected OF cl_gui_textedit
       IMPORTING fcode.
 ENDCLASS.
 
@@ -75,10 +75,10 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
     DATA lt_text TYPE string_table.
 
-    mo_editor = NEW #( parent           = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+    mo_editor = NEW #( parent           = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
                        max_number_chars = 2000 ).
-    mo_editor->set_autoindent_mode( zcl_gg_gui_textedit=>true ).
-    mo_editor->set_filedrop_mode( zcl_gg_gui_textedit=>dropfile_event_single ).
+    mo_editor->set_autoindent_mode( cl_gui_textedit=>true ).
+    mo_editor->set_filedrop_mode( cl_gui_textedit=>dropfile_event_single ).
     SET HANDLER on_dblclick FOR mo_editor.
     SET HANDLER on_f1 FOR mo_editor.
     SET HANDLER on_f4 FOR mo_editor.
@@ -100,7 +100,7 @@ CLASS lcl_model IMPLEMENTATION.
     mo_editor->get_selection_pos( IMPORTING from_line = DATA(lv_line)
                                             from_pos  = DATA(lv_pos) ).
     result = |{ condense( result ) } at { lv_line }/{ lv_pos }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD on_dblclick.
@@ -124,13 +124,13 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD on_selected.
     gv_state = |Chosen { fcode }|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD read_only.
-    mo_editor->set_readonly_mode( COND #( WHEN mo_editor->m_readonly_mode = zcl_gg_gui_textedit=>true
-                                          THEN zcl_gg_gui_textedit=>false
-                                          ELSE zcl_gg_gui_textedit=>true ) ).
+    mo_editor->set_readonly_mode( COND #( WHEN mo_editor->m_readonly_mode = cl_gui_textedit=>true
+                                          THEN cl_gui_textedit=>false
+                                          ELSE cl_gui_textedit=>true ) ).
     gv_state = |Read-only { mo_editor->m_readonly_mode }|.
   ENDMETHOD.
 
@@ -142,9 +142,9 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD wrap.
-    mo_editor->set_wordwrap_behavior( wordwrap_mode = COND #( WHEN mo_editor->m_wordwrap_mode = zcl_gg_gui_textedit=>wordwrap_off
-                                                              THEN zcl_gg_gui_textedit=>wordwrap_at_windowborder
-                                                              ELSE zcl_gg_gui_textedit=>wordwrap_off ) ).
+    mo_editor->set_wordwrap_behavior( wordwrap_mode = COND #( WHEN mo_editor->m_wordwrap_mode = cl_gui_textedit=>wordwrap_off
+                                                              THEN cl_gui_textedit=>wordwrap_at_windowborder
+                                                              ELSE cl_gui_textedit=>wordwrap_off ) ).
     gv_state = |Word wrap { mo_editor->m_wordwrap_mode }|.
   ENDMETHOD.
 
@@ -152,9 +152,9 @@ CLASS lcl_model IMPLEMENTATION.
     DATA lt_text TYPE string_table.
     DATA lt_files TYPE string_table.
 
-    mo_editor->set_wordwrap_behavior( wordwrap_mode              = zcl_gg_gui_textedit=>wordwrap_at_fixed_position
+    mo_editor->set_wordwrap_behavior( wordwrap_mode              = cl_gui_textedit=>wordwrap_at_fixed_position
                                       wordwrap_position          = 30
-                                      wordwrap_to_linebreak_mode = zcl_gg_gui_textedit=>true ).
+                                      wordwrap_to_linebreak_mode = cl_gui_textedit=>true ).
     mo_editor->get_text_as_r3table( IMPORTING table = lt_text ).
     mo_editor->get_path_of_dropped_files( IMPORTING table = lt_files ).
     gv_state = |{ lines( lt_text ) } lines, the third is { condense( lt_text[ 3 ] ) }, { lines( lt_files ) } files|.
@@ -168,7 +168,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD unregister.
     mo_editor->register_event_dblclick(
       EXPORTING
-        register             = zcl_gg_gui_textedit=>false
+        register             = cl_gui_textedit=>false
       EXCEPTIONS
         event_not_registered = 1
         OTHERS               = 2 ).

@@ -9,30 +9,30 @@ TYPES: BEGIN OF ty_booking,
 
 CLASS lcl_flight DEFINITION.
   PUBLIC SECTION.
-    DATA node_key TYPE zgg_tv_nodekey.
+    DATA node_key TYPE tv_nodekey.
 ENDCLASS.
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_drag FOR EVENT on_drag OF zcl_gg_gui_simple_tree
+    CLASS-METHODS on_drag FOR EVENT on_drag OF cl_gui_simple_tree
       IMPORTING node_key drag_drop_object.
-    CLASS-METHODS on_drop FOR EVENT ondrop OF zcl_gg_gui_alv_grid
+    CLASS-METHODS on_drop FOR EVENT ondrop OF cl_gui_alv_grid
       IMPORTING e_dragdropobj.
 ENDCLASS.
 
-DATA go_splitter TYPE REF TO zcl_gg_gui_easy_splitter_cont.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_tree TYPE REF TO zcl_gg_gui_simple_tree.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
-DATA go_dd_tree TYPE REF TO zcl_gg_dragdrop.
-DATA go_dd_grid TYPE REF TO zcl_gg_dragdrop.
+DATA go_splitter TYPE REF TO cl_gui_easy_splitter_container.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_tree TYPE REF TO cl_gui_simple_tree.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
+DATA go_dd_tree TYPE REF TO cl_dragdrop.
+DATA go_dd_grid TYPE REF TO cl_dragdrop.
 DATA gv_tree_handle TYPE i.
 DATA gv_grid_handle TYPE i.
-DATA gt_nodes TYPE STANDARD TABLE OF zgg_mtreesnode WITH DEFAULT KEY.
+DATA gt_nodes TYPE STANDARD TABLE OF mtreesnode WITH DEFAULT KEY.
 DATA gt_flights TYPE STANDARD TABLE OF ty_booking WITH DEFAULT KEY.
 DATA gt_bookings TYPE STANDARD TABLE OF ty_booking WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA gs_layout TYPE zgg_lvc_s_layo.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA gs_layout TYPE lvc_s_layo.
 DATA gv_ok_code TYPE sy-ucomm.
 
 CLASS lcl_flight IMPLEMENTATION.
@@ -77,25 +77,25 @@ MODULE status_0100 OUTPUT.
     go_dd_tree->add( flavor     = 'FLIGHT'
                      dragsrc    = abap_true
                      droptarget = abap_false
-                     effect     = zcl_gg_dragdrop=>copy ).
+                     effect     = cl_dragdrop=>copy ).
     go_dd_tree->get_handle( IMPORTING handle = gv_tree_handle ).
     go_dd_grid = NEW #( ).
     go_dd_grid->add( flavor     = 'FLIGHT'
                      dragsrc    = abap_false
                      droptarget = abap_true
-                     effect     = zcl_gg_dragdrop=>copy ).
+                     effect     = cl_dragdrop=>copy ).
     go_dd_grid->get_handle( IMPORTING handle = gv_grid_handle ).
 
     go_tree = NEW #( parent              = go_splitter->top_left_container
-                     node_selection_mode = zcl_gg_gui_simple_tree=>node_sel_mode_single ).
+                     node_selection_mode = cl_gui_simple_tree=>node_sel_mode_single ).
     gt_nodes = VALUE #(
       ( node_key = 'LH' isfolder = abap_true expander = abap_true text = 'Lufthansa' )
-      ( node_key = 'LH0400' relatkey = 'LH' relatship = zcl_gg_gui_simple_tree=>relat_last_child
+      ( node_key = 'LH0400' relatkey = 'LH' relatship = cl_gui_simple_tree=>relat_last_child
         text = 'LH 0400 Frankfurt - New York' dragdropid = gv_tree_handle )
-      ( node_key = 'LH0402' relatkey = 'LH' relatship = zcl_gg_gui_simple_tree=>relat_last_child
+      ( node_key = 'LH0402' relatkey = 'LH' relatship = cl_gui_simple_tree=>relat_last_child
         text = 'LH 0402 Frankfurt - New York' dragdropid = gv_tree_handle )
       ( node_key = 'UA' isfolder = abap_true expander = abap_true text = 'United Airlines' )
-      ( node_key = 'UA0941' relatkey = 'UA' relatship = zcl_gg_gui_simple_tree=>relat_last_child
+      ( node_key = 'UA0941' relatkey = 'UA' relatship = cl_gui_simple_tree=>relat_last_child
         text = 'UA 0941 Frankfurt - San Francisco' dragdropid = gv_tree_handle ) ).
     go_tree->add_nodes( table_structure_name = 'MTREESNODE'
                         node_table           = gt_nodes ).
@@ -121,6 +121,6 @@ MODULE status_0100 OUTPUT.
 ENDMODULE.
 
 MODULE user_command_0100 INPUT.
-  zcl_gg_gui_cfw=>dispatch( ).
+  cl_gui_cfw=>dispatch( ).
   CLEAR gv_ok_code.
 ENDMODULE.

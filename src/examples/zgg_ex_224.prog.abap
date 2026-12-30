@@ -13,33 +13,33 @@ CLASS lcl_tree DEFINITION.
     CLASS-METHODS create.
     CLASS-METHODS add
       IMPORTING
-        parent        TYPE zgg_lvc_nkey OPTIONAL
-        text          TYPE zgg_lvc_value
+        parent        TYPE lvc_nkey OPTIONAL
+        text          TYPE lvc_value
         part          TYPE ty_part OPTIONAL
       RETURNING
-        VALUE(result) TYPE zgg_lvc_nkey.
+        VALUE(result) TYPE lvc_nkey.
     CLASS-METHODS execute
       IMPORTING
         fcode TYPE sy-ucomm.
     CLASS-METHODS names
       IMPORTING
-        nodes         TYPE zgg_lvc_t_nkey
+        nodes         TYPE lvc_t_nkey
       RETURNING
         VALUE(result) TYPE string.
-    CLASS-METHODS on_node_menu FOR EVENT node_context_menu_request OF zcl_gg_gui_alv_tree
+    CLASS-METHODS on_node_menu FOR EVENT node_context_menu_request OF cl_gui_alv_tree
       IMPORTING
         node_key
         menu.
-    CLASS-METHODS on_node_function FOR EVENT node_context_menu_selected OF zcl_gg_gui_alv_tree
+    CLASS-METHODS on_node_function FOR EVENT node_context_menu_selected OF cl_gui_alv_tree
       IMPORTING
         fcode
         node_key.
-    CLASS-METHODS on_item_menu FOR EVENT item_context_menu_request OF zcl_gg_gui_alv_tree
+    CLASS-METHODS on_item_menu FOR EVENT item_context_menu_request OF cl_gui_alv_tree
       IMPORTING
         fieldname
         menu
         node_key.
-    CLASS-METHODS on_item_function FOR EVENT item_context_menu_selected OF zcl_gg_gui_alv_tree
+    CLASS-METHODS on_item_function FOR EVENT item_context_menu_selected OF cl_gui_alv_tree
       IMPORTING
         fcode
         fieldname
@@ -49,17 +49,17 @@ CLASS lcl_tree DEFINITION.
     CLASS-METHODS set_layout.
     CLASS-METHODS node_name
       IMPORTING
-        node_key      TYPE zgg_lvc_nkey
+        node_key      TYPE lvc_nkey
       RETURNING
         VALUE(result) TYPE string.
 ENDCLASS.
 
 DATA gt_outtab TYPE STANDARD TABLE OF ty_part WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_tree TYPE REF TO zcl_gg_gui_alv_tree.
-DATA gv_engine TYPE zgg_lvc_nkey.
-DATA gv_pump TYPE zgg_lvc_nkey.
-DATA gv_valve TYPE zgg_lvc_nkey.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_tree TYPE REF TO cl_gui_alv_tree.
+DATA gv_engine TYPE lvc_nkey.
+DATA gv_pump TYPE lvc_nkey.
+DATA gv_valve TYPE lvc_nkey.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 70.
 
@@ -81,13 +81,13 @@ ENDMODULE.
 
 CLASS lcl_tree IMPLEMENTATION.
   METHOD create.
-    DATA ls_header TYPE zgg_treev_hhdr.
+    DATA ls_header TYPE treev_hhdr.
     DATA lt_events TYPE cntl_simple_events.
-    DATA lt_fieldcat TYPE zgg_lvc_t_fcat.
+    DATA lt_fieldcat TYPE lvc_t_fcat.
 
     go_container = NEW #( container_name = 'CC_MAIN' ).
     go_tree = NEW #( parent              = go_container
-                     node_selection_mode = zcl_gg_gui_column_tree=>node_sel_mode_multiple
+                     node_selection_mode = cl_gui_column_tree=>node_sel_mode_multiple
                      item_selection      = abap_false
                      no_html_header      = abap_true ).
     ls_header-heading = 'Structure'.
@@ -103,8 +103,8 @@ CLASS lcl_tree IMPLEMENTATION.
         it_outtab           = gt_outtab
         it_fieldcatalog     = lt_fieldcat ).
     lt_events = VALUE #(
-      ( eventid = zcl_gg_gui_column_tree=>eventid_node_context_menu_req appl_event = abap_true )
-      ( eventid = zcl_gg_gui_column_tree=>eventid_item_context_menu_req appl_event = abap_true ) ).
+      ( eventid = cl_gui_column_tree=>eventid_node_context_menu_req appl_event = abap_true )
+      ( eventid = cl_gui_column_tree=>eventid_item_context_menu_req appl_event = abap_true ) ).
     go_tree->set_registered_events( lt_events ).
     SET HANDLER on_node_menu FOR go_tree.
     SET HANDLER on_node_function FOR go_tree.
@@ -136,7 +136,7 @@ CLASS lcl_tree IMPLEMENTATION.
     go_tree->add_node(
       EXPORTING
         i_relat_node_key     = parent
-        i_relationship       = zcl_gg_gui_column_tree=>relat_last_child
+        i_relationship       = cl_gui_column_tree=>relat_last_child
         i_node_text          = text
         is_outtab_line       = part
       IMPORTING
@@ -150,7 +150,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD node_name.
-    DATA lv_text TYPE zgg_lvc_value.
+    DATA lv_text TYPE lvc_value.
 
     go_tree->get_outtab_line(
       EXPORTING
@@ -172,7 +172,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_node_menu.
-    DATA lt_children TYPE zgg_lvc_t_nkey.
+    DATA lt_children TYPE lvc_t_nkey.
 
     menu->add_function( fcode = 'OPEN'
                         text  = |Open { node_name( node_key ) }| ).
@@ -187,7 +187,7 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_node_function.
-    DATA lt_children TYPE zgg_lvc_t_nkey.
+    DATA lt_children TYPE lvc_t_nkey.
 
     IF fcode = 'CHILDREN'.
       go_tree->get_children(
@@ -216,8 +216,8 @@ CLASS lcl_tree IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD execute.
-    DATA lt_nodes TYPE zgg_lvc_t_nkey.
-    DATA lv_node TYPE zgg_lvc_nkey.
+    DATA lt_nodes TYPE lvc_t_nkey.
+    DATA lv_node TYPE lvc_nkey.
 
     CASE fcode.
       WHEN 'SELECT'.

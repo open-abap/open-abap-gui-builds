@@ -9,10 +9,10 @@ TYPES: BEGIN OF ty_flight,
        END OF ty_flight.
 
 DATA gt_flights TYPE STANDARD TABLE OF ty_flight WITH DEFAULT KEY.
-DATA gt_fieldcat TYPE zgg_lvc_t_fcat.
-DATA gs_layout TYPE zgg_lvc_s_layo.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_grid TYPE REF TO zcl_gg_gui_alv_grid.
+DATA gt_fieldcat TYPE lvc_t_fcat.
+DATA gs_layout TYPE lvc_s_layo.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_grid TYPE REF TO cl_gui_alv_grid.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.
 

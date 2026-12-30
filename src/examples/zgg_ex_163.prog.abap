@@ -16,13 +16,13 @@ START-OF-SELECTION.
   CALL SCREEN 0100.
 
 MODULE status_0100 OUTPUT.
-  DATA lo_salv TYPE REF TO zcl_gg_salv_table.
-  DATA lo_column TYPE REF TO zcl_gg_salv_column_table.
+  DATA lo_salv TYPE REF TO cl_salv_table.
+  DATA lo_column TYPE REF TO cl_salv_column_table.
 
   SET PF-STATUS 'STATUS163'.
   SET TITLEBAR 'TITLE163'.
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = lo_salv
         CHANGING
@@ -30,7 +30,7 @@ MODULE status_0100 OUTPUT.
       lo_column ?= lo_salv->get_columns( )->get_column( 'TRAFFIC_LIGHT' ).
       lo_column->set_icon( abap_true ).
       lo_column->set_short_text( 'Status' ).
-    CATCH zcx_gg_salv_msg zcx_gg_salv_not_found.
+    CATCH cx_salv_msg cx_salv_not_found.
       RETURN.
   ENDTRY.
   lo_salv->display( ).

@@ -13,8 +13,8 @@ CLASS lcl_chart DEFINITION.
 ENDCLASS.
 
 DATA gt_carriers TYPE STANDARD TABLE OF ty_carrier WITH DEFAULT KEY.
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_chart TYPE REF TO zcl_gg_gui_chart_engine.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_chart TYPE REF TO cl_gui_chart_engine.
 DATA gv_chart_type TYPE string VALUE 'Bars'.
 DATA gv_ok_code TYPE sy-ucomm.
 DATA gv_state TYPE c LENGTH 60.

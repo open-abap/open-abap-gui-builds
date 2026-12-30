@@ -3,8 +3,8 @@ REPORT zgg_ex_170.
 * Fills the selection screen of ZGG_EX_073 from an RSPARAMS table: the
 * obligatory parameter P_REQ and two lines for the select-option S_MUL.
 
-DATA ls_stable TYPE zgg_rsparams.
-DATA lt_stable TYPE STANDARD TABLE OF zgg_rsparams WITH DEFAULT KEY.
+DATA ls_stable TYPE rsparams.
+DATA lt_stable TYPE STANDARD TABLE OF rsparams WITH DEFAULT KEY.
 
 START-OF-SELECTION.
   ls_stable-selname = 'P_REQ'.

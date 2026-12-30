@@ -28,21 +28,21 @@ CLASS lcl_output DEFINITION.
     DATA mt_plant TYPE STANDARD TABLE OF ty_plant WITH DEFAULT KEY.
     DATA mt_stock TYPE STANDARD TABLE OF ty_stock WITH DEFAULT KEY.
     DATA mt_tree TYPE STANDARD TABLE OF ty_stock WITH DEFAULT KEY.
-    DATA mo_table TYPE REF TO zcl_gg_salv_table.
-    DATA mo_hierarchy TYPE REF TO zcl_gg_salv_hierseq_table.
-    DATA mo_tree TYPE REF TO zcl_gg_salv_tree.
+    DATA mo_table TYPE REF TO cl_salv_table.
+    DATA mo_hierarchy TYPE REF TO cl_salv_hierseq_table.
+    DATA mo_tree TYPE REF TO cl_salv_tree.
 
     METHODS header
       IMPORTING
         iv_kind       TYPE string
       RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_salv_form_element.
+        VALUE(result) TYPE REF TO cl_salv_form_element.
 
     METHODS footer
       IMPORTING
         iv_text       TYPE string
       RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_salv_form_element.
+        VALUE(result) TYPE REF TO cl_salv_form_element.
 ENDCLASS.
 
 CLASS lcl_output IMPLEMENTATION.
@@ -54,7 +54,7 @@ CLASS lcl_output IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD header.
-    DATA(lo_grid) = NEW zcl_gg_salv_form_layout_grid( ).
+    DATA(lo_grid) = NEW cl_salv_form_layout_grid( ).
     lo_grid->create_header_information( row     = 1
                                         column  = 1
                                         colspan = 2
@@ -82,31 +82,31 @@ CLASS lcl_output IMPLEMENTATION.
                                           column = 1
                                           text   = 'Units' ).
     lo_sum->set_tooltip( 'Pieces' ).
-    DATA(lo_right) = NEW zcl_gg_salv_form_lay_data_grid( ).
-    lo_right->set_h_align( zif_gg_salv_form_c_h_align=>right ).
+    DATA(lo_right) = NEW cl_salv_form_layout_data_grid( ).
+    lo_right->set_h_align( if_salv_form_c_h_align=>right ).
     lo_sum->set_layout_data( lo_right ).
     lo_inner->add_row( )->create_text( text = |{ lo_sum->get_text( ) }: { lo_sum->get_tooltip( ) }| ).
     result = lo_grid.
   ENDMETHOD.
 
   METHOD footer.
-    DATA(lo_flow) = NEW zcl_gg_salv_form_layout_flow( ).
+    DATA(lo_flow) = NEW cl_salv_form_layout_flow( ).
     lo_flow->create_header_information( text = iv_text ).
     result = lo_flow.
   ENDMETHOD.
 
   METHOD show_table.
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           IMPORTING
             r_salv_table = mo_table
           CHANGING
             t_table      = mt_stock ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     mo_table->get_functions( )->set_all( ).
-    mo_table->get_selections( )->set_selection_mode( zif_gg_salv_c_selection_mode=>row_column ).
+    mo_table->get_selections( )->set_selection_mode( if_salv_c_selection_mode=>row_column ).
     mo_table->set_top_of_list( header( `table` ) ).
     mo_table->set_top_of_list_print( footer( `Printed table` ) ).
     mo_table->set_end_of_list( footer( `End of table` ) ).
@@ -116,7 +116,7 @@ CLASS lcl_output IMPLEMENTATION.
 
   METHOD show_hierarchy.
     TRY.
-        zcl_gg_salv_hierseq_table=>factory(
+        cl_salv_hierseq_table=>factory(
           EXPORTING
             t_binding_level1_level2 = VALUE #( ( master = 'WERK' slave = 'WERK' ) )
           IMPORTING
@@ -128,7 +128,7 @@ CLASS lcl_output IMPLEMENTATION.
         DATA(lo_level) = mo_hierarchy->get_level( 1 ).
         lo_level->set_items_expanded( ).
         MESSAGE |{ lines( lo_level->get_binding( ) ) } field, expanded { lo_level->is_items_expanded( ) } by { lo_level->get_columns( )->get_expand_column( ) }| TYPE 'S'.
-      CATCH zcx_gg_salv_data_error zcx_gg_salv_not_found.
+      CATCH cx_salv_data_error cx_salv_not_found.
         RETURN.
     ENDTRY.
     mo_hierarchy->set_top_of_list( header( `hierarchy` ) ).
@@ -137,26 +137,26 @@ CLASS lcl_output IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD show_tree.
-    DATA lv_parent TYPE zgg_salv_de_node_key.
+    DATA lv_parent TYPE salv_de_node_key.
 
     TRY.
-        zcl_gg_salv_tree=>factory(
+        cl_salv_tree=>factory(
           IMPORTING
             r_salv_tree = mo_tree
           CHANGING
             t_table     = mt_tree ).
         LOOP AT mt_plant INTO DATA(ls_plant).
           lv_parent = mo_tree->get_nodes( )->add_node( related_node = ''
-                                                       relationship = zif_gg_salv_c_node_relation=>last_child
+                                                       relationship = if_salv_c_node_relation=>last_child
                                                        text         = ls_plant-city )->get_key( ).
           LOOP AT mt_stock INTO DATA(ls_stock) WHERE werk = ls_plant-werk.
             mo_tree->get_nodes( )->add_node( related_node = lv_parent
-                                             relationship = zif_gg_salv_c_node_relation=>last_child
+                                             relationship = if_salv_c_node_relation=>last_child
                                              data_row     = ls_stock
                                              text         = ls_stock-material ).
           ENDLOOP.
         ENDLOOP.
-      CATCH zcx_gg_salv_error.
+      CATCH cx_salv_error.
         RETURN.
     ENDTRY.
     mo_tree->set_top_of_list( header( `tree` ) ).

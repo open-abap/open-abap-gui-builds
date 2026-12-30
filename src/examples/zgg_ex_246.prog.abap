@@ -23,10 +23,10 @@ CLASS lcl_model DEFINITION.
            END OF ty_booking.
     DATA mt_airline TYPE STANDARD TABLE OF ty_airline WITH DEFAULT KEY.
     DATA mt_booking TYPE STANDARD TABLE OF ty_booking WITH DEFAULT KEY.
-    DATA mo_popup TYPE REF TO zcl_gg_salv_table.
+    DATA mo_popup TYPE REF TO cl_salv_table.
 
     METHODS create.
-    METHODS on_double_click FOR EVENT double_click OF zcl_gg_salv_events_table
+    METHODS on_double_click FOR EVENT double_click OF cl_salv_events_table
       IMPORTING row.
 ENDCLASS.
 
@@ -74,7 +74,7 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD create.
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           IMPORTING
             r_salv_table = mo_popup
           CHANGING
@@ -82,7 +82,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_popup->get_columns( )->get_column( 'CARRID' )->set_medium_text( 'Airline' ).
         mo_popup->get_columns( )->get_column( 'NAME' )->set_medium_text( 'Name' ).
         mo_popup->get_columns( )->get_column( 'FLIGHTS' )->set_medium_text( 'Flights' ).
-      CATCH zcx_gg_salv_msg zcx_gg_salv_not_found.
+      CATCH cx_salv_msg cx_salv_not_found.
         gv_state = 'The list cannot be created'.
     ENDTRY.
     mo_popup->set_screen_popup(
@@ -104,13 +104,13 @@ CLASS lcl_model IMPLEMENTATION.
     READ TABLE mt_airline INTO DATA(ls_airline) INDEX row.
     mo_popup->close_screen( ).
     gv_state = |{ ls_airline-name } was chosen|.
-    zcl_gg_gui_cfw=>set_new_ok_code( 'EVENT' ).
+    cl_gui_cfw=>set_new_ok_code( 'EVENT' ).
   ENDMETHOD.
 
   METHOD with_functions.
     create( ).
     mo_popup->get_functions( )->set_all( ).
-    mo_popup->get_selections( )->set_selection_mode( zif_gg_salv_c_selection_mode=>row_column ).
+    mo_popup->get_selections( )->set_selection_mode( if_salv_c_selection_mode=>row_column ).
     mo_popup->display( ).
     gv_state = 'All functions'.
   ENDMETHOD.
@@ -123,10 +123,10 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD hierarchy.
-    DATA lo_hierseq TYPE REF TO zcl_gg_salv_hierseq_table.
+    DATA lo_hierseq TYPE REF TO cl_salv_hierseq_table.
 
     TRY.
-        zcl_gg_salv_hierseq_table=>factory(
+        cl_salv_hierseq_table=>factory(
           EXPORTING
             t_binding_level1_level2 = VALUE #( ( master = 'CARRID' slave = 'CARRID' ) )
           IMPORTING
@@ -141,7 +141,7 @@ CLASS lcl_model IMPLEMENTATION.
           end_line     = 14 ).
         lo_hierseq->display( ).
         gv_state = |Binding of { lines( lo_hierseq->get_level( 2 )->get_binding( ) ) } field|.
-      CATCH zcx_gg_salv_data_error zcx_gg_salv_not_found.
+      CATCH cx_salv_data_error cx_salv_not_found.
         gv_state = 'The list cannot be created'.
     ENDTRY.
   ENDMETHOD.

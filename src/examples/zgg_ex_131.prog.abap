@@ -1,10 +1,10 @@
 REPORT zgg_ex_131.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_splitter TYPE REF TO zcl_gg_gui_splitter_container.
-DATA go_editor TYPE REF TO zcl_gg_gui_textedit.
-DATA go_picture TYPE REF TO zcl_gg_gui_picture.
-DATA go_toolbar TYPE REF TO zcl_gg_gui_toolbar.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_splitter TYPE REF TO cl_gui_splitter_container.
+DATA go_editor TYPE REF TO cl_gui_textedit.
+DATA go_picture TYPE REF TO cl_gui_picture.
+DATA go_toolbar TYPE REF TO cl_gui_toolbar.
 DATA gv_url TYPE c LENGTH 255 VALUE '/assets/icons/refresh.svg'.
 
 START-OF-SELECTION.

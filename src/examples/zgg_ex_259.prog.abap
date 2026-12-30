@@ -19,10 +19,10 @@ CLASS lcl_model DEFINITION.
     METHODS ask.
 
   PRIVATE SECTION.
-    DATA mo_dock TYPE REF TO zcl_gg_gui_docking_container.
-    DATA mo_second TYPE REF TO zcl_gg_gui_docking_container.
-    DATA mo_notes TYPE REF TO zcl_gg_gui_textedit.
-    DATA mo_log TYPE REF TO zcl_gg_gui_textedit.
+    DATA mo_dock TYPE REF TO cl_gui_docking_container.
+    DATA mo_second TYPE REF TO cl_gui_docking_container.
+    DATA mo_notes TYPE REF TO cl_gui_textedit.
+    DATA mo_log TYPE REF TO cl_gui_textedit.
     DATA mv_hidden TYPE abap_bool.
 
     METHODS move
@@ -79,7 +79,7 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD constructor.
     mo_dock = NEW #( repid     = sy-repid
                      dynnr     = '0100'
-                     side      = zcl_gg_gui_docking_container=>dock_at_left
+                     side      = cl_gui_docking_container=>dock_at_left
                      extension = 220
                      caption   = 'Notes' ).
     mo_notes = NEW #( parent = mo_dock ).
@@ -93,19 +93,19 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD to_right.
-    move( zcl_gg_gui_docking_container=>dock_at_right ).
+    move( cl_gui_docking_container=>dock_at_right ).
   ENDMETHOD.
 
   METHOD to_top.
-    move( zcl_gg_gui_docking_container=>dock_at_top ).
+    move( cl_gui_docking_container=>dock_at_top ).
   ENDMETHOD.
 
   METHOD to_bottom.
-    move( zcl_gg_gui_docking_container=>dock_at_bottom ).
+    move( cl_gui_docking_container=>dock_at_bottom ).
   ENDMETHOD.
 
   METHOD to_left.
-    move( zcl_gg_gui_docking_container=>dock_at_left ).
+    move( cl_gui_docking_container=>dock_at_left ).
   ENDMETHOD.
 
   METHOD wider.
@@ -133,7 +133,7 @@ CLASS lcl_model IMPLEMENTATION.
       gv_state = 'Second container exists already'.
       RETURN.
     ENDIF.
-    mo_second = NEW #( side  = zcl_gg_gui_docking_container=>dock_at_bottom
+    mo_second = NEW #( side  = cl_gui_docking_container=>dock_at_bottom
                        ratio = 25 ).
     mo_log = NEW #( parent = mo_second ).
     mo_log->set_textstream( 'A quarter of the window' ).
@@ -150,9 +150,9 @@ CLASS lcl_model IMPLEMENTATION.
     IF mo_second IS BOUND.
       mo_second->free( ).
     ENDIF.
-    mo_second = NEW #( side      = zcl_gg_gui_docking_container=>dock_at_right
+    mo_second = NEW #( side      = cl_gui_docking_container=>dock_at_right
                        extension = 50
-                       metric    = zcl_gg_gui_control=>metric_mm ).
+                       metric    = cl_gui_control=>metric_mm ).
     mo_second->get_extension( IMPORTING extension = DATA(lv_pixels) ).
     gv_state = |50 millimetres are { lv_pixels } pixels|.
   ENDMETHOD.

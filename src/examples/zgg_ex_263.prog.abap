@@ -12,7 +12,7 @@ TYPES: BEGIN OF ty_order,
        END OF ty_order.
 
 DATA gt_orders TYPE STANDARD TABLE OF ty_order WITH DEFAULT KEY.
-DATA go_alv TYPE REF TO zcl_gg_salv_table.
+DATA go_alv TYPE REF TO cl_salv_table.
 DATA gs_variant TYPE disvariant.
 DATA gv_exit TYPE c LENGTH 1.
 
@@ -48,7 +48,7 @@ AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_vari.
   ENDIF.
 
 AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_vari2.
-  p_vari2 = zcl_gg_salv_layout_service=>f4_layouts( s_key = VALUE #( report = 'ZGG_EX_263' ) )-layout.
+  p_vari2 = cl_salv_layout_service=>f4_layouts( s_key = VALUE #( report = 'ZGG_EX_263' ) )-layout.
 
 AT SELECTION-SCREEN ON p_vari.
   IF p_vari IS NOT INITIAL.
@@ -71,19 +71,19 @@ START-OF-SELECTION.
   gt_orders = VALUE #( ( vbeln = '4711' name = 'Bakery North' netwr = 300 )
                        ( vbeln = '4712' name = 'City Hotel' netwr = 100 ) ).
   TRY.
-      zcl_gg_salv_table=>factory(
+      cl_salv_table=>factory(
         IMPORTING
           r_salv_table = go_alv
         CHANGING
           t_table      = gt_orders ).
       go_alv->get_layout( )->set_key( VALUE #( report = 'ZGG_EX_263' ) ).
-      go_alv->get_layout( )->set_save_restriction( zif_gg_salv_c_layout=>restrict_none ).
+      go_alv->get_layout( )->set_save_restriction( if_salv_c_layout=>restrict_none ).
       go_alv->get_layout( )->set_default( abap_true ).
       IF p_vari IS NOT INITIAL.
         go_alv->get_layout( )->set_initial_layout( p_vari ).
       ENDIF.
       go_alv->get_functions( )->set_all( ).
       go_alv->display( ).
-    CATCH zcx_gg_salv_msg.
+    CATCH cx_salv_msg.
       WRITE / 'No list'.
   ENDTRY.

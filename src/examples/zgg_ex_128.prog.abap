@@ -4,12 +4,12 @@ TYPES ty_html_line TYPE c LENGTH 255.
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION.
-    CLASS-METHODS on_sapevent FOR EVENT sapevent OF zcl_gg_gui_html_viewer
+    CLASS-METHODS on_sapevent FOR EVENT sapevent OF cl_gui_html_viewer
       IMPORTING action.
 ENDCLASS.
 
-DATA go_container TYPE REF TO zcl_gg_gui_custom_container.
-DATA go_viewer TYPE REF TO zcl_gg_gui_html_viewer.
+DATA go_container TYPE REF TO cl_gui_custom_container.
+DATA go_viewer TYPE REF TO cl_gui_html_viewer.
 DATA gt_html TYPE STANDARD TABLE OF ty_html_line WITH DEFAULT KEY.
 DATA gt_events TYPE cntl_simple_events.
 DATA gv_url TYPE c LENGTH 255.
@@ -36,7 +36,7 @@ MODULE status_0100 OUTPUT.
     go_viewer->load_data( IMPORTING assigned_url = gv_url
                           CHANGING  data_table   = gt_html ).
     go_viewer->show_url( url = gv_url ).
-    gt_events = VALUE #( ( eventid    = zcl_gg_gui_html_viewer=>m_id_sapevent
+    gt_events = VALUE #( ( eventid    = cl_gui_html_viewer=>m_id_sapevent
                            appl_event = abap_true ) ).
     go_viewer->set_registered_events( gt_events ).
     SET HANDLER lcl_handler=>on_sapevent FOR go_viewer.
@@ -44,5 +44,5 @@ MODULE status_0100 OUTPUT.
 ENDMODULE.
 
 MODULE user_command_0100 INPUT.
-  zcl_gg_gui_cfw=>dispatch( ).
+  cl_gui_cfw=>dispatch( ).
 ENDMODULE.

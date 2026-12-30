@@ -28,8 +28,8 @@ CLASS lcl_model DEFINITION.
              amount   TYPE p LENGTH 8 DECIMALS 2,
            END OF ty_sale.
     DATA mt_sale TYPE STANDARD TABLE OF ty_sale WITH DEFAULT KEY.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mv_mode TYPE i VALUE zif_gg_salv_c_selection_mode=>single.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mv_mode TYPE i VALUE if_salv_c_selection_mode=>single.
 
     METHODS answer
       IMPORTING
@@ -95,14 +95,14 @@ CLASS lcl_model IMPLEMENTATION.
       ( region = 'South' product = 'Hose' quantity = 6 amount = '60.00' )
       ( region = 'North' product = 'Pump' quantity = 2 amount = '200.00' ) ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
-            r_container  = NEW zcl_gg_gui_custom_container( container_name = 'CC_MAIN' )
+            r_container  = NEW cl_gui_custom_container( container_name = 'CC_MAIN' )
           IMPORTING
             r_salv_table = mo_alv
           CHANGING
             t_table      = mt_sale ).
-      CATCH zcx_gg_salv_msg.
+      CATCH cx_salv_msg.
         RETURN.
     ENDTRY.
     LOOP AT mo_alv->get_columns( )->get( ) INTO DATA(ls_column).
@@ -117,11 +117,11 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_alv->get_sorts( )->add_sort( 'REGION' ).
         mo_alv->get_sorts( )->add_sort( columnname = 'PRODUCT'
-                                        sequence   = zif_gg_salv_c_sort=>sort_down ).
+                                        sequence   = if_salv_c_sort=>sort_down ).
         mo_alv->refresh( ).
         gv_state = |{ lines( mo_alv->get_sorts( )->get( ) ) } sorts, region { mo_alv->get_sorts( )->get_sort( 'REGION' )->get_sequence( )
                    }, product { mo_alv->get_sorts( )->get_sort( 'PRODUCT' )->get_sequence( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'The list is sorted already'.
     ENDTRY.
   ENDMETHOD.
@@ -131,7 +131,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_alv->get_sorts( )->get_sort( 'REGION' )->set_subtotal( ).
         mo_alv->refresh( ).
         gv_state = |Subtotals: { mo_alv->get_sorts( )->get_sort( 'REGION' )->is_subtotalled( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'Sort the list first'.
     ENDTRY.
   ENDMETHOD.
@@ -142,13 +142,13 @@ CLASS lcl_model IMPLEMENTATION.
                                             position   = 1 ).
         mo_alv->refresh( ).
         gv_state = 'Product before region'.
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'Sort the list first'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD filter.
-    DATA lo_filter TYPE REF TO zcl_gg_salv_filter.
+    DATA lo_filter TYPE REF TO cl_salv_filter.
 
     TRY.
         lo_filter = mo_alv->get_filters( )->add_filter( columnname = 'PRODUCT'
@@ -163,7 +163,7 @@ CLASS lcl_model IMPLEMENTATION.
           gv_state = |{ lo_selopt->get_sign( ) } { lo_selopt->get_option( ) } { lo_selopt->get_low( ) }|.
         ENDLOOP.
         gv_state = |{ lines( mo_alv->get_filters( )->get( ) ) } filters, quantity { gv_state }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'The list is filtered already'.
     ENDTRY.
   ENDMETHOD.
@@ -174,17 +174,17 @@ CLASS lcl_model IMPLEMENTATION.
         mo_alv->get_aggregations( )->add_aggregation( 'AMOUNT' ).
         mo_alv->refresh( ).
         gv_state = |{ lines( mo_alv->get_aggregations( )->get( ) ) } totals|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'No totals added'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD mean.
     TRY.
-        mo_alv->get_aggregations( )->get_aggregation( 'QUANTITY' )->set( zif_gg_salv_c_aggregation=>average ).
+        mo_alv->get_aggregations( )->get_aggregation( 'QUANTITY' )->set( if_salv_c_aggregation=>average ).
         mo_alv->refresh( ).
         gv_state = |Aggregation { mo_alv->get_aggregations( )->get_aggregation( 'QUANTITY' )->get( ) }|.
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_data_error.
         gv_state = 'No total of the quantity'.
     ENDTRY.
   ENDMETHOD.
@@ -199,26 +199,26 @@ CLASS lcl_model IMPLEMENTATION.
     TRY.
         mo_alv->get_aggregations( )->set_aggregation_allowed( columnname = 'QUANTITY'
                                                               value      = abap_false ).
-      CATCH zcx_gg_salv_not_found.
+      CATCH cx_salv_not_found.
         gv_state = 'No such column'.
     ENDTRY.
     mo_alv->refresh( ).
     TRY.
         mo_alv->get_aggregations( )->add_aggregation( 'QUANTITY' ).
-      CATCH zcx_gg_salv_not_found zcx_gg_salv_existing zcx_gg_salv_data_error.
+      CATCH cx_salv_not_found cx_salv_existing cx_salv_data_error.
         gv_state = 'No total of the quantity is allowed'.
     ENDTRY.
   ENDMETHOD.
 
   METHOD no_lines.
-    DATA lo_display TYPE REF TO zcl_gg_salv_display_settings.
+    DATA lo_display TYPE REF TO cl_salv_display_settings.
 
     lo_display = mo_alv->get_display_settings( ).
     lo_display->set_horizontal_lines( abap_false ).
     lo_display->set_vertical_lines( abap_false ).
     lo_display->set_no_merging( abap_true ).
     lo_display->set_striped_pattern( abap_true ).
-    lo_display->set_list_header_size( zcl_gg_salv_display_settings=>c_header_size_small ).
+    lo_display->set_list_header_size( cl_salv_display_settings=>c_header_size_small ).
     mo_alv->refresh( ).
     gv_state = |Merged: { COND #( WHEN lo_display->is_merged( ) = abap_true THEN `yes` ELSE `no` ) }, striped: { lo_display->is_striped_pattern( ) }|.
   ENDMETHOD.
@@ -231,11 +231,11 @@ CLASS lcl_model IMPLEMENTATION.
 
   METHOD next_mode.
     mv_mode = SWITCH #( mv_mode
-      WHEN zif_gg_salv_c_selection_mode=>single THEN zif_gg_salv_c_selection_mode=>multiple
-      WHEN zif_gg_salv_c_selection_mode=>multiple THEN zif_gg_salv_c_selection_mode=>cell
-      WHEN zif_gg_salv_c_selection_mode=>cell THEN zif_gg_salv_c_selection_mode=>row_column
-      WHEN zif_gg_salv_c_selection_mode=>row_column THEN zif_gg_salv_c_selection_mode=>none
-      ELSE zif_gg_salv_c_selection_mode=>single ).
+      WHEN if_salv_c_selection_mode=>single THEN if_salv_c_selection_mode=>multiple
+      WHEN if_salv_c_selection_mode=>multiple THEN if_salv_c_selection_mode=>cell
+      WHEN if_salv_c_selection_mode=>cell THEN if_salv_c_selection_mode=>row_column
+      WHEN if_salv_c_selection_mode=>row_column THEN if_salv_c_selection_mode=>none
+      ELSE if_salv_c_selection_mode=>single ).
     mo_alv->get_selections( )->set_selection_mode( mv_mode ).
     mo_alv->refresh( ).
     gv_state = |Mode { mo_alv->get_selections( )->get_selection_mode( ) }|.

@@ -5,7 +5,7 @@ REPORT zgg_ex_177.
 
 CLASS lcl_handler DEFINITION.
   PUBLIC SECTION .
-    METHODS on_double_click FOR EVENT double_click OF zcl_gg_gui_alv_grid
+    METHODS on_double_click FOR EVENT double_click OF cl_gui_alv_grid
       IMPORTING e_row e_column es_row_no.
 ENDCLASS.
 

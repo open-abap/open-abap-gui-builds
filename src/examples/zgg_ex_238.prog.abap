@@ -22,9 +22,9 @@ CLASS lcl_model DEFINITION.
              stock    TYPE i,
            END OF ty_item.
     DATA mt_item TYPE STANDARD TABLE OF ty_item WITH DEFAULT KEY.
-    DATA mo_container TYPE REF TO zcl_gg_gui_custom_container.
-    DATA mo_alv TYPE REF TO zcl_gg_salv_table.
-    DATA mo_layout TYPE REF TO zcl_gg_salv_layout.
+    DATA mo_container TYPE REF TO cl_gui_custom_container.
+    DATA mo_alv TYPE REF TO cl_salv_table.
+    DATA mo_layout TYPE REF TO cl_salv_layout.
 
     METHODS build.
 ENDCLASS.
@@ -85,7 +85,7 @@ CLASS lcl_model IMPLEMENTATION.
     ENDIF.
     mo_container = NEW #( container_name = 'CC_MAIN' ).
     TRY.
-        zcl_gg_salv_table=>factory(
+        cl_salv_table=>factory(
           EXPORTING
             r_container  = mo_container
           IMPORTING
@@ -95,7 +95,7 @@ CLASS lcl_model IMPLEMENTATION.
         mo_alv->get_columns( )->get_column( 'MATERIAL' )->set_medium_text( 'Material' ).
         mo_alv->get_columns( )->get_column( 'PLANT' )->set_medium_text( 'Plant' ).
         mo_alv->get_columns( )->get_column( 'STOCK' )->set_medium_text( 'Stock' ).
-      CATCH zcx_gg_salv_msg zcx_gg_salv_not_found.
+      CATCH cx_salv_msg cx_salv_not_found.
         gv_state = 'No table'.
     ENDTRY.
     mo_alv->get_functions( )->set_all( ).
@@ -105,13 +105,13 @@ CLASS lcl_model IMPLEMENTATION.
   METHOD allow_layouts.
     mo_layout->set_key( VALUE #( report = sy-repid
                                  handle = 'MAIN' ) ).
-    mo_layout->set_save_restriction( zif_gg_salv_c_layout=>restrict_none ).
+    mo_layout->set_save_restriction( if_salv_c_layout=>restrict_none ).
     mo_alv->refresh( ).
     gv_state = |Key { mo_layout->get_key( )-handle }, restriction { mo_layout->get_save_restriction( ) }|.
   ENDMETHOD.
 
   METHOD own_only.
-    mo_layout->set_save_restriction( zif_gg_salv_c_layout=>restrict_user_dependant ).
+    mo_layout->set_save_restriction( if_salv_c_layout=>restrict_user_dependant ).
     mo_alv->refresh( ).
     gv_state = |Restriction { mo_layout->get_save_restriction( ) }, { lines( mo_layout->get_layouts( ) ) } layout(s)|.
   ENDMETHOD.
@@ -154,8 +154,8 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD drop.
-    LOOP AT zcl_gg_salv_layout_service=>get_layouts( mo_layout->get_key( ) ) INTO DATA(ls_layout).
-      zcl_gg_salv_layout_service=>delete_layout( report_name = sy-repid
+    LOOP AT cl_salv_layout_service=>get_layouts( mo_layout->get_key( ) ) INTO DATA(ls_layout).
+      cl_salv_layout_service=>delete_layout( report_name = sy-repid
                                              handle      = 'MAIN'
                                              layout_name = ls_layout-layout ).
     ENDLOOP.
@@ -163,7 +163,7 @@ CLASS lcl_model IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD print.
-    DATA lo_print TYPE REF TO zcl_gg_salv_print.
+    DATA lo_print TYPE REF TO cl_salv_print.
 
     lo_print = mo_alv->get_print( ).
     lo_print->set_column_optimization( ).
