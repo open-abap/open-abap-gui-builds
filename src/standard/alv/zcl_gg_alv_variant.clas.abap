@@ -29,6 +29,9 @@ CLASS zcl_gg_alv_variant DEFINITION PUBLIC.
         et_filter   TYPE zgg_lvc_t_filt
         et_sort     TYPE zgg_lvc_t_sort.
 
+* The empty section stays: abapGit keeps the old private section of an
+* installed class when the new source has none.
+  PRIVATE SECTION.
 ENDCLASS.
 
 CLASS zcl_gg_alv_variant IMPLEMENTATION.

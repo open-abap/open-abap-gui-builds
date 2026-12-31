@@ -26,7 +26,7 @@ CLASS zcl_gg_gos_service DEFINITION PUBLIC.
       IMPORTING
         io_model             TYPE REF TO zcl_gg_gos_toolbox_model OPTIONAL
         ip_cmode             TYPE zgg_sgs_cmode OPTIONAL
-        ip_default_attribute TYPE zgg_swc_value OPTIONAL
+        ip_default_attribute TYPE zgg_swc_value
         ip_mode              TYPE zgg_sgs_rwmod DEFAULT mp_mode_write
         is_lporb             TYPE zgg_sibflporb
         is_object            TYPE zgg_borident OPTIONAL
@@ -50,8 +50,8 @@ CLASS zcl_gg_gos_service DEFINITION PUBLIC.
     METHODS update_service
       IMPORTING
         ip_event  TYPE i
-        ip_icon   TYPE zgg_sgs_icon OPTIONAL
-        ip_status TYPE zgg_sgs_status OPTIONAL.
+        ip_icon   TYPE zgg_sgs_icon
+        ip_status TYPE zgg_sgs_status.
 
     METHODS on_service_succeeded
       FOR EVENT service_succeeded OF zcl_gg_gos_service

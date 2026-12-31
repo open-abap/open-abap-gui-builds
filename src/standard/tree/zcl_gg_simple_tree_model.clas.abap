@@ -42,7 +42,7 @@ CLASS zcl_gg_simple_tree_model DEFINITION PUBLIC INHERITING FROM zcl_gg_tree_mod
         expanded_image    TYPE zgg_tv_image OPTIONAL
         drag_drop_id      TYPE i OPTIONAL
         user_object       TYPE REF TO object OPTIONAL
-        text              TYPE clike OPTIONAL
+        text              TYPE clike
       EXCEPTIONS
         node_key_exists
         node_key_empty

@@ -44,9 +44,9 @@ CLASS zcl_gg_gui_barchart DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control.
         at_control_destroy TYPE clike OPTIONAL
         event_string       TYPE clike OPTIONAL
       EXPORTING
-        graph_cmd          TYPE clike
+        graph_cmd          TYPE zgg_net_graph-gr_mes
         graph_cmd_info     TYPE any
-        gr_sel_field       TYPE clike
+        gr_sel_field       TYPE zgg_net_graph-sel_field
         layer_type         TYPE clike
         settings           TYPE any
         symboltype         TYPE clike

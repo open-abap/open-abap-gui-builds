@@ -1,4 +1,4 @@
-CLASS zcl_gg_dragdrop DEFINITION PUBLIC.
+CLASS zcl_gg_dragdrop DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_gui_control.
   PUBLIC SECTION.
 
     METHODS constructor.
@@ -35,20 +35,6 @@ CLASS zcl_gg_dragdrop DEFINITION PUBLIC.
       EXCEPTIONS
         obj_invalid.
 
-* A control names its drag and drop behaviour by handle, as the DRAGDROPID of
-* a tree node or the S_DRAGDROP of a grid layout do.
-    CLASS-METHODS find
-      IMPORTING
-        handle        TYPE i
-      RETURNING
-        VALUE(result) TYPE REF TO zcl_gg_dragdrop.
-
-    METHODS get_flavors
-      IMPORTING
-        drag_source   TYPE abap_bool
-      RETURNING
-        VALUE(result) TYPE string_table.
-
   PRIVATE SECTION.
     CLASS-DATA mt_registry TYPE STANDARD TABLE OF REF TO zcl_gg_dragdrop WITH DEFAULT KEY.
     TYPES: BEGIN OF ty_flavor,
@@ -62,6 +48,20 @@ CLASS zcl_gg_dragdrop DEFINITION PUBLIC.
     CLASS-DATA mv_next_handle TYPE i.
     DATA mv_handle TYPE i.
     DATA mt_flavors TYPE ty_flavors.
+
+* A control names its drag and drop behaviour by handle, as the DRAGDROPID of
+* a tree node or the S_DRAGDROP of a grid layout do.
+    CLASS-METHODS find
+      IMPORTING
+        handle        TYPE i
+      RETURNING
+        VALUE(result) TYPE REF TO zcl_gg_dragdrop.
+
+    METHODS get_flavors
+      IMPORTING
+        drag_source   TYPE abap_bool
+      RETURNING
+        VALUE(result) TYPE string_table.
 
 ENDCLASS.
 
