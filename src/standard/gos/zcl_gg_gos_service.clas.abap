@@ -28,7 +28,7 @@ CLASS zcl_gg_gos_service DEFINITION PUBLIC.
         ip_cmode             TYPE zgg_sgs_cmode OPTIONAL
         ip_default_attribute TYPE zgg_swc_value OPTIONAL
         ip_mode              TYPE zgg_sgs_rwmod DEFAULT mp_mode_write
-        is_lporb             TYPE zgg_sibflporb OPTIONAL
+        is_lporb             TYPE zgg_sibflporb
         is_object            TYPE zgg_borident OPTIONAL
       EXPORTING
         ep_icon              TYPE zgg_sgs_icon
@@ -49,7 +49,7 @@ CLASS zcl_gg_gos_service DEFINITION PUBLIC.
 
     METHODS update_service
       IMPORTING
-        ip_event  TYPE i OPTIONAL
+        ip_event  TYPE i
         ip_icon   TYPE zgg_sgs_icon OPTIONAL
         ip_status TYPE zgg_sgs_status OPTIONAL.
 

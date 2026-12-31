@@ -1,4 +1,4 @@
-CLASS zcl_gg_salv_item DEFINITION PUBLIC.
+CLASS zcl_gg_salv_item DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_node zcl_gg_salv_tree.
   PUBLIC SECTION.
 
     METHODS set_type
@@ -11,7 +11,9 @@ CLASS zcl_gg_salv_item DEFINITION PUBLIC.
 
     METHODS get_value
       RETURNING
-        VALUE(value) TYPE string.
+        VALUE(r_value) TYPE REF TO data
+      RAISING
+        zcx_gg_salv_error.
 
     METHODS set_value
       IMPORTING
@@ -70,7 +72,7 @@ CLASS zcl_gg_salv_item IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_value.
-    value = mv_text.
+    GET REFERENCE OF mv_text INTO r_value.
   ENDMETHOD.
 
   METHOD set_value.

@@ -32,7 +32,7 @@ CLASS zcl_gg_simple_tree_model DEFINITION PUBLIC INHERITING FROM zcl_gg_tree_mod
         node_key          TYPE zgg_tm_nodekey
         relative_node_key TYPE zgg_tm_nodekey OPTIONAL
         relationship      TYPE i OPTIONAL
-        isfolder          TYPE abap_bool OPTIONAL
+        isfolder          TYPE abap_bool
         hidden            TYPE abap_bool OPTIONAL
         disabled          TYPE abap_bool OPTIONAL
         style             TYPE i OPTIONAL

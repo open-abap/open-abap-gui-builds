@@ -3,8 +3,7 @@ CLASS zcl_gg_gui_barchart DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control.
 
     METHODS constructor
       IMPORTING
-        parent TYPE REF TO zcl_gg_gui_container OPTIONAL
-        name   TYPE string OPTIONAL
+        parent TYPE REF TO zcl_gg_gui_container
       EXCEPTIONS
         cntl_error
         cntl_system_error

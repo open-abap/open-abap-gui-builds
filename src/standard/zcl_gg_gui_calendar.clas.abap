@@ -37,7 +37,7 @@ CLASS zcl_gg_gui_calendar DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control.
         parent           TYPE REF TO zcl_gg_gui_container OPTIONAL
         name             TYPE string OPTIONAL
         lifetime         TYPE i OPTIONAL
-        view_style       TYPE i OPTIONAL
+        view_style       TYPE i
         selection_style  TYPE i DEFAULT cnca_sel_day
         shellstyle       TYPE i OPTIONAL
         stand_alone      TYPE clike OPTIONAL

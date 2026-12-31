@@ -49,7 +49,7 @@ CLASS zcl_gg_gui_toolbar DEFINITION PUBLIC INHERITING FROM zcl_gg_gui_control GL
     METHODS set_button_info
       IMPORTING
         fcode     TYPE zgg_ui_func
-        icon      TYPE any OPTIONAL
+        icon      TYPE zgg_iconname OPTIONAL
         text      TYPE char40 OPTIONAL
         quickinfo TYPE char30 OPTIONAL.
 

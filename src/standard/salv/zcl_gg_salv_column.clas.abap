@@ -15,7 +15,7 @@ CLASS zcl_gg_salv_column DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_table zcl_
 
     METHODS set_decimals
       IMPORTING
-        value TYPE any.
+        value TYPE zgg_lvc_decmls.
 
     METHODS set_round
       IMPORTING

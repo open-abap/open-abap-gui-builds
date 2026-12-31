@@ -6,7 +6,7 @@ CLASS zcl_gg_salv_nodes DEFINITION PUBLIC GLOBAL FRIENDS zcl_gg_salv_tree.
         related_node   TYPE zgg_salv_de_node_key OPTIONAL
         relationship   TYPE i OPTIONAL
         data_row       TYPE any OPTIONAL
-        text           TYPE clike OPTIONAL
+        text           TYPE zgg_lvc_value OPTIONAL
         folder         TYPE abap_bool OPTIONAL
         expander       TYPE abap_bool OPTIONAL
         collapsed_icon TYPE any OPTIONAL

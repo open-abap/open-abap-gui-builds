@@ -50,6 +50,17 @@ CLASS zcl_gg_salv_form_uie_lay_grid IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD add_cell.
+* An element in a grid has the layout data of a cell, for the program to change.
+    DATA lo_uie TYPE REF TO zcl_gg_salv_form_uie.
+
+    TRY.
+        lo_uie ?= element.
+        IF lo_uie IS BOUND AND lo_uie->get_layout_data( ) IS NOT BOUND.
+          lo_uie->set_layout_data( NEW zcl_gg_salv_form_lay_data_grid( ) ).
+        ENDIF.
+      CATCH cx_sy_move_cast_error.
+        CLEAR lo_uie.
+    ENDTRY.
     DATA(lv_row) = nmax( val1 = row
                          val2 = 1 ).
     DATA(lv_column) = nmax( val1 = column
@@ -90,7 +101,10 @@ CLASS zcl_gg_salv_form_uie_lay_grid IMPLEMENTATION.
           ENDIF.
           IF lo_layout IS BOUND.
             lv_h_align = lo_layout->get_h_align( ).
-            lv_align = SWITCH #( lv_h_align WHEN 2 THEN 'center' WHEN 3 THEN 'right' ELSE 'left' ).
+            lv_align = SWITCH #( lv_h_align
+              WHEN zif_gg_salv_form_c_h_align=>left THEN `left`
+              WHEN zif_gg_salv_form_c_h_align=>center THEN `center`
+              WHEN zif_gg_salv_form_c_h_align=>right THEN `right` ).
           ENDIF.
         CATCH cx_sy_move_cast_error.
           CLEAR lv_align.

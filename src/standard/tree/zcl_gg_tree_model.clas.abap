@@ -129,7 +129,7 @@ CLASS zcl_gg_tree_model DEFINITION PUBLIC.
     METHODS node_set_dragdropid
       IMPORTING
         node_key   TYPE zgg_tm_nodekey
-        dragdropid TYPE i
+        dragdropid TYPE int2
       EXCEPTIONS
         node_not_found.
 

@@ -26,8 +26,11 @@ CLASS zcl_gg_gui_easy_splitter_cont DEFINITION PUBLIC INHERITING FROM zcl_gg_gui
         sash_position TYPE i.
 
     METHODS get_sash_position
-      RETURNING
-        VALUE(sash_position) TYPE i.
+      EXPORTING
+        sash_position TYPE i
+      EXCEPTIONS
+        cntl_error
+        cntl_system_error.
 
 
   PROTECTED SECTION.

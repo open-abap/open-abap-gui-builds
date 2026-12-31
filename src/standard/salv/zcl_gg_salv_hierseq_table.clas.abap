@@ -4,8 +4,6 @@ CLASS zcl_gg_salv_hierseq_table DEFINITION PUBLIC INHERITING FROM zcl_gg_salv_mo
     CLASS-METHODS factory
       IMPORTING
         t_binding_level1_level2 TYPE zgg_salv_t_hierseq_binding
-        r_container             TYPE REF TO zcl_gg_gui_container OPTIONAL
-        container_name          TYPE clike OPTIONAL
       EXPORTING
         r_hierseq               TYPE REF TO zcl_gg_salv_hierseq_table
       CHANGING
