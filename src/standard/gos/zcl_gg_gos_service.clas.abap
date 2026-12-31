@@ -1,4 +1,4 @@
-CLASS zcl_gg_gos_service DEFINITION PUBLIC.
+CLASS zcl_gg_gos_service DEFINITION PUBLIC ABSTRACT.
   PUBLIC SECTION.
 
     CONSTANTS mp_mode_read TYPE zgg_sgs_rwmod VALUE 'D'.
@@ -34,7 +34,7 @@ CLASS zcl_gg_gos_service DEFINITION PUBLIC.
         ep_icon              TYPE zgg_sgs_icon
         ep_status            TYPE zgg_sgs_status.
 
-    METHODS execute
+    METHODS execute ABSTRACT
       IMPORTING
         io_container TYPE REF TO zcl_gg_gui_container OPTIONAL
       EXCEPTIONS
@@ -112,11 +112,6 @@ CLASS zcl_gg_gos_service IMPLEMENTATION.
         ep_icon   = ep_icon
         ep_status = ep_status ).
     gp_status = ep_status.
-  ENDMETHOD.
-
-  METHOD execute.
-    " Redefined by the concrete services
-    RETURN.
   ENDMETHOD.
 
   METHOD execute_its.
