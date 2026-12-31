@@ -128,6 +128,8 @@ CLASS zcl_gg_host_classic_alv IMPLEMENTATION.
         WHEN '&RNT' THEN zcl_gg_gui_alv_grid=>mc_fc_print
         WHEN '&RNT_PREV' THEN zcl_gg_gui_alv_grid=>mc_fc_print_prev
         WHEN '%PC' THEN zcl_gg_gui_alv_grid=>mc_fc_pc_file
+        WHEN '%SL' THEN zcl_gg_gui_alv_grid=>mc_fc_send
+        WHEN '&INFO' THEN zcl_gg_gui_alv_grid=>mc_fc_info
         WHEN '&OL0' THEN zcl_gg_gui_alv_grid=>mc_fc_current_variant
         WHEN '&OAD' THEN zcl_gg_gui_alv_grid=>mc_fc_load_variant
         WHEN '&AVE' THEN zcl_gg_gui_alv_grid=>mc_fc_save_variant
@@ -143,6 +145,11 @@ CLASS zcl_gg_host_classic_alv IMPLEMENTATION.
     DATA lo_full_screen TYPE REF TO zcl_gg_gui_container.
 
     lv_save = is_request-save.
+* The layouts of a list belong to the program that shows it.
+    DATA(ls_variant) = is_variant.
+    IF ls_variant-report IS INITIAL.
+      ls_variant-report = is_request-callback_program.
+    ENDIF.
     DATA(lo_grid) = NEW zcl_gg_gui_alv_grid( i_parent = lo_full_screen ).
     lo_grid->enable_fullscreen_events( ).
     IF io_callback IS BOUND AND io_session IS BOUND.
@@ -157,7 +164,7 @@ CLASS zcl_gg_host_classic_alv IMPLEMENTATION.
     ENDIF.
     lo_grid->set_table_for_first_display(
       EXPORTING
-        is_variant           = is_variant
+        is_variant           = ls_variant
         i_save               = lv_save
         is_layout            = cs_layout
         it_toolbar_excluding = excluded_functions( it_excluding )
